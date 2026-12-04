@@ -1330,6 +1330,7 @@ export function App() {
       {tab === 'alerts' && (
         <AlertsTab
           telegramId={telegramId}
+          lang={lang}
           alertsData={alertsQuery.data}
           toggleMeta={ALERT_TOGGLE_META}
           onToggle={(key, value) => toggleAlertMutation.mutate({ key, value })}

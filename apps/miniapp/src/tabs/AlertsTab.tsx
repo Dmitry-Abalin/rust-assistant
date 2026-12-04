@@ -27,79 +27,80 @@ interface VendingAlertItem {
 type VendingCategory = 'all' | 'raid' | 'teas' | 'pies' | 'gear' | 'resources' | 'bp';
 
 interface VendingPresetItem {
-  label: string;
+  labelRu: string;
+  labelEn: string;
   itemId: string;
   category: Exclude<VendingCategory, 'all'>;
   iconFile: string;
   aliases?: string;
 }
 
-const VENDING_CATEGORIES: Array<{ id: VendingCategory; label: string }> = [
-  { id: 'all', label: 'Все' },
-  { id: 'bp', label: 'Чертежи' },
-  { id: 'raid', label: 'Рейд' },
-  { id: 'teas', label: 'Чаи' },
-  { id: 'pies', label: 'Пироги' },
-  { id: 'gear', label: 'Оружие / Карты' },
-  { id: 'resources', label: 'Ресурсы' },
+const VENDING_CATEGORIES: Array<{ id: VendingCategory; labelRu: string; labelEn: string }> = [
+  { id: 'all', labelRu: 'Все', labelEn: 'All' },
+  { id: 'bp', labelRu: 'Чертежи', labelEn: 'Blueprints' },
+  { id: 'raid', labelRu: 'Рейд', labelEn: 'Raid' },
+  { id: 'teas', labelRu: 'Чаи', labelEn: 'Teas' },
+  { id: 'pies', labelRu: 'Пироги', labelEn: 'Pies' },
+  { id: 'gear', labelRu: 'Оружие / Карты', labelEn: 'Weapons / Cards' },
+  { id: 'resources', labelRu: 'Ресурсы', labelEn: 'Resources' },
 ];
 
 const VENDING_ITEM_PRESETS: VendingPresetItem[] = [
   // Чертежи (изучения по верстакам)
-  { label: 'Blueprint Page', itemId: '-1716287874', category: 'bp', iconFile: 'blueprintpage.png', aliases: 'страница чертежа верстак 2 blueprint page' },
-  { label: 'Blueprint Book', itemId: '-1896395719', category: 'bp', iconFile: 'blueprintbook.png', aliases: 'книга чертежей верстак 3 blueprint book' },
+  { labelRu: 'Страница чертежей', labelEn: 'Blueprint Page', itemId: '-1716287874', category: 'bp', iconFile: 'blueprintpage.png', aliases: 'верстак 2 чертеж' },
+  { labelRu: 'Книга чертежей', labelEn: 'Blueprint Book', itemId: '-1896395719', category: 'bp', iconFile: 'blueprintbook.png', aliases: 'верстак 3 чертеж' },
   // Рейд
-  { label: 'C4', itemId: '1248356124', category: 'raid', iconFile: 'explosive.timed.png', aliases: 'с4 взрывчатка c4' },
-  { label: 'Rocket', itemId: '-742865266', category: 'raid', iconFile: 'ammo.rocket.basic.png', aliases: 'ракета rocket' },
-  { label: 'HV Rocket', itemId: '-1841918730', category: 'raid', iconFile: 'ammo.rocket.hv.png', aliases: 'скоростная ракета hv' },
+  { labelRu: 'С4', labelEn: 'C4', itemId: '1248356124', category: 'raid', iconFile: 'explosive.timed.png', aliases: 'взрывчатка сишка c4' },
+  { labelRu: 'Ракета', labelEn: 'Rocket', itemId: '-742865266', category: 'raid', iconFile: 'ammo.rocket.basic.png', aliases: 'ракета rocket' },
+  { labelRu: 'Скоростная ракета', labelEn: 'HV Rocket', itemId: '-1841918730', category: 'raid', iconFile: 'ammo.rocket.hv.png', aliases: 'хв hv' },
   // Чаи на фарм
-  { label: 'Pure Ore Tea', itemId: '1729374708', category: 'teas', iconFile: 'oretea.pure.png', aliases: 'чай руда фарм pure ore tea' },
-  { label: 'Pure Wood Tea', itemId: '-557539629', category: 'teas', iconFile: 'woodtea.pure.png', aliases: 'чай дерево фарм pure wood tea' },
-  { label: 'Pure Scrap Tea', itemId: '2024467711', category: 'teas', iconFile: 'scraptea.pure.png', aliases: 'чай скрап бочки pure scrap tea' },
+  { labelRu: 'Чай на руду', labelEn: 'Pure Ore Tea', itemId: '1729374708', category: 'teas', iconFile: 'oretea.pure.png', aliases: 'фарм руда tea' },
+  { labelRu: 'Чай на дерево', labelEn: 'Pure Wood Tea', itemId: '-557539629', category: 'teas', iconFile: 'woodtea.pure.png', aliases: 'фарм дерево tea' },
+  { labelRu: 'Чай на скрап', labelEn: 'Pure Scrap Tea', itemId: '2024467711', category: 'teas', iconFile: 'scraptea.pure.png', aliases: 'фарм скрап бочки tea' },
   // Пироги
-  { label: 'Bear Pie', itemId: '2039177180', category: 'pies', iconFile: 'pie.bear.png', aliases: 'медвежий пирог руда bear pie' },
-  { label: 'Pork Pie', itemId: '1467878256', category: 'pies', iconFile: 'pie.pork.png', aliases: 'свиной пирог скрап pork pie' },
-  { label: 'Apple Pie', itemId: '4384538', category: 'pies', iconFile: 'pie.apple.png', aliases: 'яблочный пирог дерево apple pie' },
-  { label: 'Pumpkin Pie', itemId: '-1488408786', category: 'pies', iconFile: 'pie.pumpkin.png', aliases: 'тыквенный пирог pumpkin pie' },
+  { labelRu: 'Медвежий пирог', labelEn: 'Bear Pie', itemId: '2039177180', category: 'pies', iconFile: 'pie.bear.png', aliases: 'руда pie' },
+  { labelRu: 'Свиной пирог', labelEn: 'Pork Pie', itemId: '1467878256', category: 'pies', iconFile: 'pie.pork.png', aliases: 'скрап pie' },
+  { labelRu: 'Яблочный пирог', labelEn: 'Apple Pie', itemId: '4384538', category: 'pies', iconFile: 'pie.apple.png', aliases: 'дерево pie' },
+  { labelRu: 'Тыквенный пирог', labelEn: 'Pumpkin Pie', itemId: '-1488408786', category: 'pies', iconFile: 'pie.pumpkin.png', aliases: 'тыква pie' },
   // Оружие, броня, карты и база
-  { label: 'Blue Keycard', itemId: '-484206264', category: 'gear', iconFile: 'keycard_blue.png', aliases: 'синяя карта blue keycard' },
-  { label: 'Red Keycard', itemId: '-1880870149', category: 'gear', iconFile: 'keycard_red.png', aliases: 'красная карта red keycard' },
-  { label: 'AK-47', itemId: '1545779598', category: 'gear', iconFile: 'rifle.ak.png', aliases: 'ак калаш assault rifle' },
-  { label: 'LR-300', itemId: '-1812555177', category: 'gear', iconFile: 'rifle.lr300.png', aliases: 'лр lr300' },
-  { label: 'MP5A4', itemId: '1318558775', category: 'gear', iconFile: 'smg.mp5.png', aliases: 'мп5 mp5' },
-  { label: 'Thompson', itemId: '-1758372725', category: 'gear', iconFile: 'smg.thompson.png', aliases: 'томпсон томмик thompson' },
-  { label: 'SAR', itemId: '-904863145', category: 'gear', iconFile: 'rifle.semiauto.png', aliases: 'берданка полуавтомат sar semiauto' },
-  { label: 'Bolt Action', itemId: '1588298435', category: 'gear', iconFile: 'rifle.bolt.png', aliases: 'болт снайперка bolt' },
-  { label: 'L96 Rifle', itemId: '-778367295', category: 'gear', iconFile: 'rifle.l96.png', aliases: 'л96 снайперка l96' },
-  { label: 'M39 Rifle', itemId: '28201841', category: 'gear', iconFile: 'rifle.m39.png', aliases: 'м39 m39' },
-  { label: 'M249', itemId: '-2069578888', category: 'gear', iconFile: 'lmg.m249.png', aliases: 'пулемет m249' },
-  { label: 'Facemask', itemId: '-194953424', category: 'gear', iconFile: 'metal.facemask.png', aliases: 'маска мвк facemask' },
-  { label: 'Chest Plate', itemId: '1110385766', category: 'gear', iconFile: 'metal.plate.torso.png', aliases: 'нагрудник мвк chestplate' },
-  { label: 'Auto Turret', itemId: '-2139580305', category: 'gear', iconFile: 'autoturret.png', aliases: 'турель autoturret' },
-  { label: 'Jackhammer', itemId: '1488979457', category: 'gear', iconFile: 'jackhammer.png', aliases: 'отбойник бур jackhammer' },
-  { label: 'Armored Door', itemId: '-139037392', category: 'gear', iconFile: 'door.hinged.toptier.png', aliases: 'мвк дверь armored door' },
+  { labelRu: 'Синяя карта', labelEn: 'Blue Keycard', itemId: '-484206264', category: 'gear', iconFile: 'keycard_blue.png', aliases: 'карта синяя keycard' },
+  { labelRu: 'Красная карта', labelEn: 'Red Keycard', itemId: '-1880870149', category: 'gear', iconFile: 'keycard_red.png', aliases: 'карта красная keycard' },
+  { labelRu: 'Калаш', labelEn: 'AK-47', itemId: '1545779598', category: 'gear', iconFile: 'rifle.ak.png', aliases: 'ак ак-47 ak47 assault rifle' },
+  { labelRu: 'ЛР-300', labelEn: 'LR-300', itemId: '-1812555177', category: 'gear', iconFile: 'rifle.lr300.png', aliases: 'лр lr300' },
+  { labelRu: 'МП5', labelEn: 'MP5A4', itemId: '1318558775', category: 'gear', iconFile: 'smg.mp5.png', aliases: 'мп5 mp5' },
+  { labelRu: 'Томмик', labelEn: 'Thompson', itemId: '-1758372725', category: 'gear', iconFile: 'smg.thompson.png', aliases: 'томпсон thompson' },
+  { labelRu: 'Берданка', labelEn: 'SAR', itemId: '-904863145', category: 'gear', iconFile: 'rifle.semiauto.png', aliases: 'полуавтомат sar semiauto' },
+  { labelRu: 'Болт', labelEn: 'Bolt Action', itemId: '1588298435', category: 'gear', iconFile: 'rifle.bolt.png', aliases: 'снайперка bolt' },
+  { labelRu: 'Л96', labelEn: 'L96 Rifle', itemId: '-778367295', category: 'gear', iconFile: 'rifle.l96.png', aliases: 'снайперка авп l96' },
+  { labelRu: 'М39', labelEn: 'M39 Rifle', itemId: '28201841', category: 'gear', iconFile: 'rifle.m39.png', aliases: 'm39' },
+  { labelRu: 'М249', labelEn: 'M249', itemId: '-2069578888', category: 'gear', iconFile: 'lmg.m249.png', aliases: 'пулемет m249' },
+  { labelRu: 'МВК маска', labelEn: 'Facemask', itemId: '-194953424', category: 'gear', iconFile: 'metal.facemask.png', aliases: 'маска facemask' },
+  { labelRu: 'МВК броня', labelEn: 'Chest Plate', itemId: '1110385766', category: 'gear', iconFile: 'metal.plate.torso.png', aliases: 'нагрудник chestplate' },
+  { labelRu: 'Турель', labelEn: 'Auto Turret', itemId: '-2139580305', category: 'gear', iconFile: 'autoturret.png', aliases: 'автотурель autoturret' },
+  { labelRu: 'Бур', labelEn: 'Jackhammer', itemId: '1488979457', category: 'gear', iconFile: 'jackhammer.png', aliases: 'отбойник jackhammer' },
+  { labelRu: 'МВК дверь', labelEn: 'Armored Door', itemId: '-139037392', category: 'gear', iconFile: 'door.hinged.toptier.png', aliases: 'дверь armored door' },
   // Ресурсы
-  { label: 'Sulfur', itemId: '-1581843485', category: 'resources', iconFile: 'sulfur.png', aliases: 'сера sulfur' },
-  { label: 'Sulfur Ore', itemId: '-1779183908', category: 'resources', iconFile: 'sulfur.png', aliases: 'серная руда sulfur ore' },
-  { label: 'HQM', itemId: '317398316', category: 'resources', iconFile: 'metal.refined.png', aliases: 'мвк hqm' },
-  { label: 'Low Grade', itemId: '-946369541', category: 'resources', iconFile: 'lowgradefuel.png', aliases: 'тнк топливо low grade' },
-  { label: 'Cloth', itemId: '-858312878', category: 'resources', iconFile: 'cloth.png', aliases: 'ткань cloth' },
+  { labelRu: 'Плав. сера', labelEn: 'Sulfur', itemId: '-1581843485', category: 'resources', iconFile: 'sulfur.png', aliases: 'сера sulfur' },
+  { labelRu: 'Серная руда', labelEn: 'Sulfur Ore', itemId: '-1779183908', category: 'resources', iconFile: 'sulfur.ore.png', aliases: 'руда серная sulfur ore' },
+  { labelRu: 'МВК', labelEn: 'HQM', itemId: '317398316', category: 'resources', iconFile: 'metal.refined.png', aliases: 'hqm мвк' },
+  { labelRu: 'ТНК', labelEn: 'Low Grade', itemId: '-946369541', category: 'resources', iconFile: 'lowgradefuel.png', aliases: 'топливо тнк low grade' },
+  { labelRu: 'Ткань', labelEn: 'Cloth', itemId: '-858312878', category: 'resources', iconFile: 'cloth.png', aliases: 'ткань cloth' },
 ];
 
 const CURRENCY_PRESETS = [
-  { label: 'Любая валюта', itemId: '' },
-  { label: 'Scrap (-932201673)', itemId: '-932201673' },
-  { label: 'Sulfur (-1581843485)', itemId: '-1581843485' },
-  { label: 'HQM (317398316)', itemId: '317398316' },
-  { label: 'Metal Frags (69511070)', itemId: '69511070' },
+  { labelRu: 'Любая валюта', labelEn: 'Any currency', itemId: '' },
+  { labelRu: 'Скрап (-932201673)', labelEn: 'Scrap (-932201673)', itemId: '-932201673' },
+  { labelRu: 'Сера (-1581843485)', labelEn: 'Sulfur (-1581843485)', itemId: '-1581843485' },
+  { labelRu: 'МВК (317398316)', labelEn: 'HQM (317398316)', itemId: '317398316' },
+  { labelRu: 'Металл (69511070)', labelEn: 'Metal Frags (69511070)', itemId: '69511070' },
 ];
 
-function VendingItemBadge({ item }: { item: Pick<VendingPresetItem, 'iconFile' | 'label'> }) {
+function VendingItemBadge({ iconFile, alt }: { iconFile: string; alt: string }) {
   return (
     <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-app-surface">
       <img
-        src={`${import.meta.env.BASE_URL}icons/${item.iconFile}`}
-        alt={item.label}
+        src={`${import.meta.env.BASE_URL}icons/${iconFile}`}
+        alt={alt}
         className="h-6 w-6 object-contain"
         loading="lazy"
       />
@@ -109,6 +110,7 @@ function VendingItemBadge({ item }: { item: Pick<VendingPresetItem, 'iconFile' |
 
 interface AlertsTabProps {
   telegramId: string;
+  lang?: 'ru' | 'en';
   alertsData: AlertPreferences | undefined;
   toggleMeta: Array<{ key: keyof AlertToggles; label: string }>;
   onToggle: (key: keyof AlertToggles, value: boolean) => void;
@@ -118,12 +120,14 @@ interface AlertsTabProps {
 
 export function AlertsTab({
   telegramId,
+  lang = 'ru',
   alertsData,
   toggleMeta,
   onToggle,
   servers = [],
   selectedServerId = '',
 }: AlertsTabProps) {
+  const isEn = lang === 'en';
   const queryClient = useQueryClient();
   const [vServerId, setVServerId] = useState(selectedServerId);
   const [vCategory, setVCategory] = useState<VendingCategory>('all');
@@ -139,7 +143,8 @@ export function AlertsTab({
     const q = vSearch.trim().toLowerCase();
     if (!q) return true;
     return (
-      item.label.toLowerCase().includes(q) ||
+      item.labelRu.toLowerCase().includes(q) ||
+      item.labelEn.toLowerCase().includes(q) ||
       item.itemId.includes(q) ||
       (item.aliases?.toLowerCase().includes(q) ?? false)
     );
@@ -338,7 +343,7 @@ export function AlertsTab({
                     : 'border-white/10 bg-app-surface text-app-muted hover:text-app-text'
                 }`}
               >
-                {cat.label}
+                {isEn ? cat.labelEn : cat.labelRu}
               </button>
             ))}
           </div>
@@ -356,17 +361,18 @@ export function AlertsTab({
               <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-app-surface text-sm">
                 🔎
               </span>
-              <span className="line-clamp-1 w-full text-[10px]">Любой</span>
+              <span className="line-clamp-1 w-full text-[10px]">{isEn ? 'Any' : 'Любой'}</span>
             </button>
             {filteredPresets.map((item) => {
               const selected = vItemId === item.itemId;
+              const label = isEn ? item.labelEn : item.labelRu;
               return (
                 <button
                   key={item.itemId}
                   type="button"
                   onClick={() => {
                     setVItemId(item.itemId);
-                    if (!vItemName) setVItemName(item.label);
+                    if (!vItemName) setVItemName(label);
                   }}
                   className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 text-center transition ${
                     selected
@@ -374,8 +380,8 @@ export function AlertsTab({
                       : 'border-white/10 bg-app-surface/70 text-app-text hover:border-white/25'
                   }`}
                 >
-                  <VendingItemBadge item={item} />
-                  <span className="line-clamp-1 w-full text-[10px] font-medium">{item.label}</span>
+                  <VendingItemBadge iconFile={item.iconFile} alt={label} />
+                  <span className="line-clamp-1 w-full text-[10px] font-medium">{label}</span>
                 </button>
               );
             })}
@@ -385,7 +391,7 @@ export function AlertsTab({
             <input
               value={vItemName}
               onChange={(e) => setVItemName(e.target.value)}
-              placeholder="Название / фильтр магазина (опц.)"
+              placeholder={isEn ? 'Item / shop filter (opt.)' : 'Название / фильтр магазина (опц.)'}
               className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text outline-none"
             />
             <select
@@ -394,8 +400,8 @@ export function AlertsTab({
               className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text"
             >
               {CURRENCY_PRESETS.map((c) => (
-                <option key={c.label} value={c.itemId}>
-                  {c.label}
+                <option key={c.itemId || 'any'} value={c.itemId}>
+                  {isEn ? c.labelEn : c.labelRu}
                 </option>
               ))}
             </select>
