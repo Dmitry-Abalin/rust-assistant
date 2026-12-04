@@ -45,6 +45,10 @@ export const COMMON_RUST_ITEMS: Record<number, string> = {
   [-194953424]: 'Metal Facemask',
   1110385766: 'Metal Chest Plate',
   [-2139580305]: 'Auto Turret',
+  [-143481979]: 'Basic Blueprint Fragment',
+  [-1896395719]: 'Advanced Blueprint Fragment',
+  [-484206264]: 'Blue Keycard',
+  [-1880870149]: 'Red Keycard',
 };
 
 const TC_ITEM_IDS = [-151838493, -2099697608, 69511070, 317398316];

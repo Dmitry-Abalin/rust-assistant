@@ -29,58 +29,62 @@ type VendingCategory = 'all' | 'raid' | 'teas' | 'pies' | 'gear' | 'resources' |
 interface VendingPresetItem {
   label: string;
   itemId: string;
-  category: Exclude<VendingCategory, 'all' | 'bp'>;
-  iconFile?: string;
-  emoji: string;
+  category: Exclude<VendingCategory, 'all'>;
+  iconFile: string;
   bpPopular?: boolean;
   aliases?: string;
 }
 
 const VENDING_CATEGORIES: Array<{ id: VendingCategory; label: string }> = [
   { id: 'all', label: 'Все' },
-  { id: 'raid', label: '💣 Рейд' },
-  { id: 'teas', label: '🍵 Чаи' },
-  { id: 'pies', label: '🥧 Пироги' },
-  { id: 'gear', label: '🔫 Оружие/Броня' },
-  { id: 'resources', label: '🪨 Ресурсы' },
-  { id: 'bp', label: '📘 Чертежи (BP)' },
+  { id: 'bp', label: 'Чертежи / Фрагменты' },
+  { id: 'raid', label: 'Рейд' },
+  { id: 'teas', label: 'Чаи' },
+  { id: 'pies', label: 'Пироги' },
+  { id: 'gear', label: 'Оружие / Карты' },
+  { id: 'resources', label: 'Ресурсы' },
 ];
 
 const VENDING_ITEM_PRESETS: VendingPresetItem[] = [
+  // Фрагменты чертежей (изучения по верстакам)
+  { label: 'Basic BP Frag', itemId: '-143481979', category: 'bp', iconFile: 'basicblueprintfragment.png', bpPopular: true, aliases: 'фрагмент чертежа верстак 2 basic blueprint fragment' },
+  { label: 'Adv BP Frag', itemId: '-1896395719', category: 'bp', iconFile: 'advancedblueprintfragment.png', bpPopular: true, aliases: 'продвинутый фрагмент книга верстак 3 advanced blueprint book' },
   // Рейд
-  { label: 'C4', itemId: '1248356124', category: 'raid', iconFile: 'explosive.timed.png', emoji: '💣', bpPopular: true, aliases: 'с4 взрывчатка c4' },
-  { label: 'Rocket', itemId: '-742865266', category: 'raid', iconFile: 'ammo.rocket.basic.png', emoji: '🚀', bpPopular: true, aliases: 'ракета rocket' },
-  { label: 'HV Rocket', itemId: '-1841918730', category: 'raid', iconFile: 'ammo.rocket.basic.png', emoji: '🚀', bpPopular: true, aliases: 'скоростная ракета hv' },
+  { label: 'C4', itemId: '1248356124', category: 'raid', iconFile: 'explosive.timed.png', bpPopular: true, aliases: 'с4 взрывчатка c4' },
+  { label: 'Rocket', itemId: '-742865266', category: 'raid', iconFile: 'ammo.rocket.basic.png', bpPopular: true, aliases: 'ракета rocket' },
+  { label: 'HV Rocket', itemId: '-1841918730', category: 'raid', iconFile: 'ammo.rocket.hv.png', bpPopular: true, aliases: 'скоростная ракета hv' },
   // Чаи на фарм
-  { label: 'Pure Ore Tea', itemId: '1729374708', category: 'teas', emoji: '🍵', aliases: 'чай руда фарм pure ore tea' },
-  { label: 'Pure Wood Tea', itemId: '-557539629', category: 'teas', emoji: '🍵', aliases: 'чай дерево фарм pure wood tea' },
-  { label: 'Pure Scrap Tea', itemId: '2024467711', category: 'teas', emoji: '🍵', aliases: 'чай скрап бочки pure scrap tea' },
+  { label: 'Pure Ore Tea', itemId: '1729374708', category: 'teas', iconFile: 'oretea.pure.png', aliases: 'чай руда фарм pure ore tea' },
+  { label: 'Pure Wood Tea', itemId: '-557539629', category: 'teas', iconFile: 'woodtea.pure.png', aliases: 'чай дерево фарм pure wood tea' },
+  { label: 'Pure Scrap Tea', itemId: '2024467711', category: 'teas', iconFile: 'scraptea.pure.png', aliases: 'чай скрап бочки pure scrap tea' },
   // Пироги
-  { label: 'Bear Pie', itemId: '2039177180', category: 'pies', emoji: '🥧', aliases: 'медвежий пирог руда bear pie' },
-  { label: 'Pork Pie', itemId: '1467878256', category: 'pies', emoji: '🥧', aliases: 'свиной пирог скрап pork pie' },
-  { label: 'Apple Pie', itemId: '4384538', category: 'pies', emoji: '🥧', aliases: 'яблочный пирог дерево apple pie' },
-  { label: 'Pumpkin Pie', itemId: '-1488408786', category: 'pies', iconFile: 'pumpkin.png', emoji: '🥧', aliases: 'тыквенный пирог pumpkin pie' },
-  // Оружие, броня и база
-  { label: 'AK-47', itemId: '1545779598', category: 'gear', emoji: '🔫', bpPopular: true, aliases: 'ак калаш assault rifle' },
-  { label: 'LR-300', itemId: '-1812555177', category: 'gear', emoji: '🔫', aliases: 'лр lr300' },
-  { label: 'MP5A4', itemId: '1318558775', category: 'gear', emoji: '🔫', bpPopular: true, aliases: 'мп5 mp5' },
-  { label: 'Thompson', itemId: '-1758372725', category: 'gear', emoji: '🔫', bpPopular: true, aliases: 'томпсон томмик thompson' },
-  { label: 'SAR', itemId: '-904863145', category: 'gear', emoji: '🔫', bpPopular: true, aliases: 'берданка полуавтомат sar semiauto' },
-  { label: 'Bolt Action', itemId: '1588298435', category: 'gear', emoji: '🎯', bpPopular: true, aliases: 'болт снайперка bolt' },
-  { label: 'L96 Rifle', itemId: '-778367295', category: 'gear', emoji: '🎯', aliases: 'л96 снайперка l96' },
-  { label: 'M39 Rifle', itemId: '28201841', category: 'gear', emoji: '🎯', aliases: 'м39 m39' },
-  { label: 'M249', itemId: '-2069578888', category: 'gear', emoji: '🔫', aliases: 'пулемет m249' },
-  { label: 'Facemask', itemId: '-194953424', category: 'gear', emoji: '🪖', bpPopular: true, aliases: 'маска мвк facemask' },
-  { label: 'Chest Plate', itemId: '1110385766', category: 'gear', emoji: '🦺', bpPopular: true, aliases: 'нагрудник мвк chestplate' },
-  { label: 'Auto Turret', itemId: '-2139580305', category: 'gear', emoji: '🤖', bpPopular: true, aliases: 'турель autoturret' },
-  { label: 'Jackhammer', itemId: '1488979457', category: 'gear', iconFile: 'jackhammer.png', emoji: '⛏️', aliases: 'отбойник бур jackhammer' },
-  { label: 'Armored Door', itemId: '-139037392', category: 'gear', iconFile: 'door.hinged.toptier.png', emoji: '🚪', bpPopular: true, aliases: 'мвк дверь armored door' },
+  { label: 'Bear Pie', itemId: '2039177180', category: 'pies', iconFile: 'pie.bear.png', aliases: 'медвежий пирог руда bear pie' },
+  { label: 'Pork Pie', itemId: '1467878256', category: 'pies', iconFile: 'pie.pork.png', aliases: 'свиной пирог скрап pork pie' },
+  { label: 'Apple Pie', itemId: '4384538', category: 'pies', iconFile: 'pie.apple.png', aliases: 'яблочный пирог дерево apple pie' },
+  { label: 'Pumpkin Pie', itemId: '-1488408786', category: 'pies', iconFile: 'pie.pumpkin.png', aliases: 'тыквенный пирог pumpkin pie' },
+  // Оружие, броня, карты и база
+  { label: 'Blue Keycard', itemId: '-484206264', category: 'gear', iconFile: 'keycard_blue.png', aliases: 'синяя карта blue keycard' },
+  { label: 'Red Keycard', itemId: '-1880870149', category: 'gear', iconFile: 'keycard_red.png', aliases: 'красная карта red keycard' },
+  { label: 'AK-47', itemId: '1545779598', category: 'gear', iconFile: 'rifle.ak.png', bpPopular: true, aliases: 'ак калаш assault rifle' },
+  { label: 'LR-300', itemId: '-1812555177', category: 'gear', iconFile: 'rifle.lr300.png', aliases: 'лр lr300' },
+  { label: 'MP5A4', itemId: '1318558775', category: 'gear', iconFile: 'smg.mp5.png', bpPopular: true, aliases: 'мп5 mp5' },
+  { label: 'Thompson', itemId: '-1758372725', category: 'gear', iconFile: 'smg.thompson.png', bpPopular: true, aliases: 'томпсон томмик thompson' },
+  { label: 'SAR', itemId: '-904863145', category: 'gear', iconFile: 'rifle.semiauto.png', bpPopular: true, aliases: 'берданка полуавтомат sar semiauto' },
+  { label: 'Bolt Action', itemId: '1588298435', category: 'gear', iconFile: 'rifle.bolt.png', bpPopular: true, aliases: 'болт снайперка bolt' },
+  { label: 'L96 Rifle', itemId: '-778367295', category: 'gear', iconFile: 'rifle.l96.png', aliases: 'л96 снайперка l96' },
+  { label: 'M39 Rifle', itemId: '28201841', category: 'gear', iconFile: 'rifle.m39.png', aliases: 'м39 m39' },
+  { label: 'M249', itemId: '-2069578888', category: 'gear', iconFile: 'lmg.m249.png', aliases: 'пулемет m249' },
+  { label: 'Facemask', itemId: '-194953424', category: 'gear', iconFile: 'metal.facemask.png', bpPopular: true, aliases: 'маска мвк facemask' },
+  { label: 'Chest Plate', itemId: '1110385766', category: 'gear', iconFile: 'metal.plate.torso.png', bpPopular: true, aliases: 'нагрудник мвк chestplate' },
+  { label: 'Auto Turret', itemId: '-2139580305', category: 'gear', iconFile: 'autoturret.png', bpPopular: true, aliases: 'турель autoturret' },
+  { label: 'Jackhammer', itemId: '1488979457', category: 'gear', iconFile: 'jackhammer.png', aliases: 'отбойник бур jackhammer' },
+  { label: 'Armored Door', itemId: '-139037392', category: 'gear', iconFile: 'door.hinged.toptier.png', bpPopular: true, aliases: 'мвк дверь armored door' },
   // Ресурсы
-  { label: 'Sulfur', itemId: '-1581843485', category: 'resources', iconFile: 'sulfur.png', emoji: '🟡', aliases: 'сера sulfur' },
-  { label: 'Sulfur Ore', itemId: '-1779183908', category: 'resources', iconFile: 'sulfur.png', emoji: '🪨', aliases: 'серная руда sulfur ore' },
-  { label: 'HQM', itemId: '317398316', category: 'resources', iconFile: 'metal.refined.png', emoji: '🔩', aliases: 'мвк hqm' },
-  { label: 'Low Grade', itemId: '-946369541', category: 'resources', iconFile: 'lowgradefuel.png', emoji: '⛽', aliases: 'тнк топливо low grade' },
-  { label: 'Cloth', itemId: '-858312878', category: 'resources', iconFile: 'cloth.png', emoji: '🧶', aliases: 'ткань cloth' },
+  { label: 'Sulfur', itemId: '-1581843485', category: 'resources', iconFile: 'sulfur.png', aliases: 'сера sulfur' },
+  { label: 'Sulfur Ore', itemId: '-1779183908', category: 'resources', iconFile: 'sulfur.png', aliases: 'серная руда sulfur ore' },
+  { label: 'HQM', itemId: '317398316', category: 'resources', iconFile: 'metal.refined.png', aliases: 'мвк hqm' },
+  { label: 'Low Grade', itemId: '-946369541', category: 'resources', iconFile: 'lowgradefuel.png', aliases: 'тнк топливо low grade' },
+  { label: 'Cloth', itemId: '-858312878', category: 'resources', iconFile: 'cloth.png', aliases: 'ткань cloth' },
 ];
 
 const CURRENCY_PRESETS = [
@@ -95,27 +99,32 @@ function VendingItemBadge({
   item,
   isBp,
 }: {
-  item: Pick<VendingPresetItem, 'iconFile' | 'emoji' | 'label'>;
+  item: Pick<VendingPresetItem, 'iconFile' | 'label' | 'category'>;
   isBp?: boolean;
 }) {
+  const showBpBase = Boolean(isBp && item.category !== 'bp');
   return (
     <span
       className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border ${
-        isBp ? 'border-sky-400/50 bg-sky-950/80' : 'border-white/10 bg-app-surface'
+        showBpBase ? 'border-sky-400/50 bg-sky-950/80' : 'border-white/10 bg-app-surface'
       }`}
     >
-      {item.iconFile ? (
+      {showBpBase && (
         <img
-          src={`${import.meta.env.BASE_URL}icons/${item.iconFile}`}
-          alt={item.label}
-          className="h-6 w-6 object-contain"
+          src={`${import.meta.env.BASE_URL}icons/blueprintbase.png`}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-90"
           loading="lazy"
         />
-      ) : (
-        <span className="text-base leading-none">{item.emoji}</span>
       )}
-      {isBp && (
-        <span className="absolute right-0 bottom-0 rounded-tl bg-sky-500 px-1 text-[8px] font-bold leading-tight text-white">
+      <img
+        src={`${import.meta.env.BASE_URL}icons/${item.iconFile}`}
+        alt={item.label}
+        className={`relative z-10 object-contain ${showBpBase ? 'h-5 w-5 drop-shadow' : 'h-6 w-6'}`}
+        loading="lazy"
+      />
+      {showBpBase && (
+        <span className="absolute right-0 bottom-0 z-20 rounded-tl bg-sky-500 px-1 text-[8px] font-bold leading-tight text-white">
           BP
         </span>
       )}
