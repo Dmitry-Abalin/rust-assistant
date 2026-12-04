@@ -47,8 +47,8 @@ const VENDING_CATEGORIES: Array<{ id: VendingCategory; label: string }> = [
 
 const VENDING_ITEM_PRESETS: VendingPresetItem[] = [
   // Фрагменты чертежей (изучения по верстакам)
-  { label: 'Basic BP Frag', itemId: '-143481979', category: 'bp', iconFile: 'basicblueprintfragment.png', bpPopular: true, aliases: 'фрагмент чертежа верстак 2 basic blueprint fragment' },
-  { label: 'Adv BP Frag', itemId: '-1896395719', category: 'bp', iconFile: 'advancedblueprintfragment.png', bpPopular: true, aliases: 'продвинутый фрагмент книга верстак 3 advanced blueprint book' },
+  { label: 'Blueprint Page', itemId: '-1716287874', category: 'bp', iconFile: 'basicblueprintfragment.png', bpPopular: true, aliases: 'страница чертежа верстак 2 blueprint page' },
+  { label: 'Blueprint Book', itemId: '-1896395719', category: 'bp', iconFile: 'advancedblueprintfragment.png', bpPopular: true, aliases: 'книга чертежей верстак 3 blueprint book' },
   // Рейд
   { label: 'C4', itemId: '1248356124', category: 'raid', iconFile: 'explosive.timed.png', bpPopular: true, aliases: 'с4 взрывчатка c4' },
   { label: 'Rocket', itemId: '-742865266', category: 'raid', iconFile: 'ammo.rocket.basic.png', bpPopular: true, aliases: 'ракета rocket' },

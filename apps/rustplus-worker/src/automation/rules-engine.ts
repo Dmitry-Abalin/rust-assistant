@@ -29,6 +29,7 @@ export const COMMON_RUST_ITEMS: Record<number, string> = {
   [-1841918730]: 'High Velocity Rocket',
   1488979457: 'Jackhammer',
   [-139037392]: 'Armored Door',
+  1221063409: 'Armored Double Door',
   [-946369541]: 'Low Grade Fuel',
   [-858312878]: 'Cloth',
   1729374708: 'Pure Ore Tea',
@@ -46,7 +47,8 @@ export const COMMON_RUST_ITEMS: Record<number, string> = {
   1110385766: 'Metal Chest Plate',
   [-2139580305]: 'Auto Turret',
   [-143481979]: 'Basic Blueprint Fragment',
-  [-1896395719]: 'Advanced Blueprint Fragment',
+  [-1716287874]: 'Blueprint Page',
+  [-1896395719]: 'Blueprint Book',
   [-484206264]: 'Blue Keycard',
   [-1880870149]: 'Red Keycard',
 };
@@ -314,7 +316,13 @@ export async function evaluateVendingAlerts(
       const shopName = marker.name?.trim() || `Vending #${marker.id}`;
       for (const order of marker.sellOrders ?? []) {
         if (order.amountInStock < rule.minStock) continue;
-        if (rule.itemId !== null && order.itemId !== rule.itemId) continue;
+        if (
+          rule.itemId !== null &&
+          order.itemId !== rule.itemId &&
+          !(rule.itemId === -139037392 && order.itemId === 1221063409)
+        ) {
+          continue;
+        }
         if (rule.currencyItemId !== null && order.currencyId !== rule.currencyItemId) continue;
         if (rule.maxPrice !== null && order.costPerItem > rule.maxPrice) continue;
 
