@@ -127,7 +127,7 @@ export function ToolsTab({ userServerId, telegramId }: ToolsTabProps) {
                 : 'border-white/10 bg-app-bg text-app-muted hover:text-app-text'
             }`}
           >
-            <img src={`/icons/${t.icon}`} alt={t.name} className="h-7 w-7 shrink-0 object-contain" />
+            <img src={`${import.meta.env.BASE_URL}icons/${t.icon}`} alt={t.name} className="h-7 w-7 shrink-0 object-contain" />
             <div className="min-w-0">
               <div className="truncate font-medium">{t.name}</div>
               <div className="font-mono text-[10px] opacity-70">{t.maxHp} HP</div>
@@ -206,7 +206,7 @@ export function ToolsTab({ userServerId, telegramId }: ToolsTabProps) {
                     key={it.id}
                     className="flex items-center gap-1.5 rounded-lg bg-app-bg px-2.5 py-1 font-semibold text-white"
                   >
-                    <img src={`/icons/${it.icon}`} alt={it.name} className="h-5 w-5 object-contain" />
+                    <img src={`${import.meta.env.BASE_URL}icons/${it.icon}`} alt={it.name} className="h-5 w-5 object-contain" />
                     <span>
                       {it.name} ×{it.count}
                     </span>
@@ -215,16 +215,16 @@ export function ToolsTab({ userServerId, telegramId }: ToolsTabProps) {
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] text-app-muted">
                 <span className="flex items-center gap-1">
-                  <img src="/icons/sulfur.png" alt="Сера" className="h-4 w-4 object-contain" />
+                  <img src={`${import.meta.env.BASE_URL}icons/sulfur.png`} alt="Сера" className="h-4 w-4 object-contain" />
                   <b className="text-amber-300">{raidAnalysis.bestCombo.sulfur.toLocaleString()}</b> серы
                 </span>
                 <span className="flex items-center gap-1">
-                  <img src="/icons/gunpowder.png" alt="Порох" className="h-4 w-4 object-contain" />
+                  <img src={`${import.meta.env.BASE_URL}icons/gunpowder.png`} alt="Порох" className="h-4 w-4 object-contain" />
                   <b className="text-white">{raidAnalysis.bestCombo.gunpowder.toLocaleString()}</b> пороха
                 </span>
                 {raidAnalysis.bestCombo.lgf > 0 && (
                   <span className="flex items-center gap-1">
-                    <img src="/icons/lowgradefuel.png" alt="ТНК" className="h-4 w-4 object-contain" />
+                    <img src={`${import.meta.env.BASE_URL}icons/lowgradefuel.png`} alt="ТНК" className="h-4 w-4 object-contain" />
                     <b className="text-white">{raidAnalysis.bestCombo.lgf.toLocaleString()}</b> ТНК
                   </span>
                 )}
@@ -253,7 +253,7 @@ export function ToolsTab({ userServerId, telegramId }: ToolsTabProps) {
                         );
                       }}
                     />
-                    <img src={`/icons/${rm.icon}`} alt={rm.name} className="h-8 w-8 shrink-0 object-contain" />
+                    <img src={`${import.meta.env.BASE_URL}icons/${rm.icon}`} alt={rm.name} className="h-8 w-8 shrink-0 object-contain" />
                     <div>
                       <div className="font-medium text-white">{rm.name}</div>
                       <div className="text-[10px] text-app-muted">{rm.description}</div>
@@ -320,7 +320,7 @@ export function ToolsTab({ userServerId, telegramId }: ToolsTabProps) {
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <img src={`/icons/${mt.icon}`} alt={mt.name} className="h-7 w-7 shrink-0 object-contain" />
+                  <img src={`${import.meta.env.BASE_URL}icons/${mt.icon}`} alt={mt.name} className="h-7 w-7 shrink-0 object-contain" />
                   <span className="font-medium">{mt.name}</span>
                 </div>
                 {mt.available ? (
