@@ -1,0 +1,64 @@
+# Dependencies & caches
+node_modules/
+.pnpm-store/
+.turbo/
+.vite/
+coverage/
+
+# Build outputs
+dist/
+build/
+out/
+target/
+**/src-tauri/target/
+**/src-tauri/gen/schemas/
+**/pkg/
+*.tsbuildinfo
+*.node
+*.pdb
+*.msi
+*.exe
+
+# OCR model weights (fetch via script / Git LFS)
+*.onnx
+*.ort
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.session
+*.session-journal
+sessions/
+mtproto-sessions/
+rustplus.config.json
+fcm-credentials.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.tauri.key
+
+# Local DB dumps
+pgdata/
+redis-data/
+*.dump
+*.sql.bak
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.swp
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*

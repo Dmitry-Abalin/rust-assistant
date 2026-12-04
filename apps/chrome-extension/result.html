@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Rust+ Token</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #16161e;
+      color: #e0def4;
+      font: 14px/1.5 ui-monospace, Consolas, monospace;
+    }
+    .card {
+      width: min(560px, 92vw);
+      background: #1f202e;
+      border: 1px solid #3e405b;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h1 { margin: 0 0 12px; font-size: 16px; color: #c099ff; }
+    textarea {
+      width: 100%;
+      height: 110px;
+      background: #13141c;
+      color: #e0def4;
+      border: 1px solid #3e405b;
+      border-radius: 8px;
+      padding: 10px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    .row { display: flex; gap: 10px; margin-top: 12px; }
+    button {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+    .primary { background: #c099ff; color: #16161e; }
+    .secondary { background: #2d2f45; color: #e0def4; border: 1px solid #4c4f73; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Rust+ Token получен</h1>
+    <textarea id="out" readonly></textarea>
+    <div class="row">
+      <button id="copyJson" class="primary">Копировать JSON</button>
+      <button id="copyToken" class="secondary">Только Token</button>
+      <button id="openMiniApp" class="secondary">Отправить в Mini App</button>
+    </div>
+  </div>
+  <script src="result.js"></script>
+</body>
+</html>

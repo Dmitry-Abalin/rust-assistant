@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795836707958,
+      "tag": "0000_wandering_chronomancer",
+      "breakpoints": true
+    }
+  ]
+}

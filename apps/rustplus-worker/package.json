@@ -1,0 +1,28 @@
+{
+  "name": "@rust-saas/rustplus-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@liamcottle/push-receiver": "^0.0.4",
+    "@liamcottle/rustplus.js": "^2.5.0",
+    "@rust-saas/db": "workspace:*",
+    "@rust-saas/shared-types": "workspace:*",
+    "bullmq": "^5.53.0",
+    "ioredis": "catalog:",
+    "pino": "^9.6.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.3",
+    "typescript": "catalog:"
+  }
+}

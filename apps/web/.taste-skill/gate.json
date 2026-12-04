@@ -1,0 +1,596 @@
+{
+ "start": "2026-11-29T16:42:06.062Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 3,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-11-29T16:49:38.489Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 52,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-29T16:53:16.772Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 12,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-29T16:56:14.977Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 5,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "dist/index.html",
+  "dir": "D:\\Programs\\Rust\\apps\\web",
+  "kind": "software",
+  "start": "2026-11-29T16:42:06.062Z",
+  "by": "start.mjs",
+  "url": null,
+  "root": "dist",
+  "category": "Tactical companion for Rust servers",
+  "primary": "Выбрать тариф"
+ },
+ "manual": true,
+ "roundKey": "844e6029b47eb277:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "844e6029b47eb277",
+ "page": "dist/index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "no-visual",
+    "where": "section#features \"Преимущества платформы. Четыре модуля дл\"",
+    "msg": "pictures, effects and mocks cover 10% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#features \"Преимущества платформы. Четыре модуля дл\""
+    ]
+   },
+   {
+    "check": "copy-headings",
+    "where": "h2#pricing-h \"Тарифы Одна подписка для сайта, Mini App\"",
+    "msg": "\"Тарифы Одна подписка для сайта, Mini App, бота и ПК.\" names no product, part, place or section (3 headings like it; at most one brand line per page) (and 2 more like it: \"Безопасность Easy Anti-C\", \"Оплата подписки на FunPa\")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-headings"
+    ],
+    "wheres": [
+     "h2#pricing-h \"Тарифы Одна подписка для сайта, Mini App\""
+    ]
+   },
+   {
+    "check": "off-grid",
+    "where": "div.wrap > div.grid > div.span-5.rc-col-left > a.btn.btn--secondary \"Перейти к тарифам\"",
+    "msg": "left edge at 89px, 9px off the page margin at 80px (23 elements, like p)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-grid"
+    ],
+    "wheres": [
+     "div.wrap > div.grid > div.span-5.rc-col-left > a.btn.btn--secondary \"Перейти к тарифам\""
+    ]
+   },
+   {
+    "check": "run-on",
+    "where": "h2#pricing-h \"Тарифы Одна подписка для сайта, Mini App\"",
+    "msg": "\"Тарифы | Одна подписка для сайта,\": the heading runs its first sentence into the grey second one with no stop",
+    "fix": "end the heading's first sentence with a full stop before its grey second one (\"Rooms and prices. Breakfast included.\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "run-on"
+    ],
+    "wheres": [
+     "h2#pricing-h \"Тарифы Одна подписка для сайта, Mini App\""
+    ]
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui.ui-panel > ol.ui-pipe__steps > li.ui-pipe__step:nth-of-type(4) > span.ui-pipe__nm \"Storage Monitor Snapshot\"",
+    "msg": "cut 3px at the bottom by the overflow of div.wrap > div.ui.app > div.app__pane.app__pane--open > div.ui.ui-panel",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "cut-text"
+    ],
+    "wheres": [
+     "div.ui.ui-panel > ol.ui-pipe__steps > li.ui-pipe__step:nth-of-type(4) > span.ui-pipe__nm \"Storage Monitor Snapshot\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "assets",
+    "where": "(the page)",
+    "msg": "the data file api/v1/subscriptions/plans did not load (404)",
+    "fix": "fix the path, or remove the reference",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo \"R Rust Companion\"",
+    "msg": "the nav is lopsided: its first item starts 7px inside the content's edge (80px), while its last ends on the other edge",
+    "fix": "start the nav's first item and end its last on the content's two edges",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui.ui-panel > ol.ui-pipe__steps > li.ui-pipe__step:nth-of-type(1) > span.ui-pipe__nm \"Smart Alarm WS/FCM\"",
+    "msg": "shortened with an ellipsis (and 3 more like it: \"Telegram + MTProto Call\", \"Group Toggle: turrets\", \"Storage Monitor Snapshot\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-only",
+    "where": "section#pricing \"Тарифы Одна подписка для сайта, Mini App\"",
+    "msg": "the section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "card-visual",
+    "where": "section#pricing > div.wrap > div.grid \"Free Для старта и соло-выживания 0 ₽ $0 \"",
+    "msg": "3 cards hold only text: no picture, icon, UI fragment or effect in any of them",
+    "fix": "give the cards a visual: an inset panel with a UI fragment, a photograph or real icons",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#features \"Преимущества платформы. Четыре модуля дл\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "pricing-tiers",
+    "where": "section#pricing > div.wrap > div.grid \"Free Для старта и соло-выживания 0 ₽ $0 \"",
+    "msg": "3 priced cards laid out as plans (one marked \"Pro Популярный Для актив\"), with no subscription to choose",
+    "fix": "plan cards only for a subscription: show rooms, dishes or goods as themselves (a photograph, what it is, its price, one action)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headline",
+    "where": "h1#hero-h \"Тактический компаньон для серверов Rust\"",
+    "msg": "the h1 has 1 word (2 to 8 read at a glance)",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > button.rc-lang-btn \"RU\"",
+    "msg": "\"RU\" does not start with a verb (book, buy, try, start, get, see...) (and 3 more like it: \"Выбрать Pro\", \"Войти через Steam\", \"Купить ключ на FunPay\")",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui.ui-notify > ul.ui-notify__list > li.ui-note:nth-of-type(2) > span.ui-avatar.ui-note__av \"TC\"",
+    "msg": "5 lines of text in drawn mocks read under 4.5:1 (5 colour pairs), the worst \"TC\" in #a18d62 on #564e3e at 2.54:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#faq / footer#contact",
+    "msg": "411px between these sections, +49% against the median 276px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.rc-cabinet-grid > div.rc-box:nth-of-type(1) > div.btn-row > a.btn.btn--primary \"Войти через Steam\"",
+    "msg": "\"Войти через Steam\" goes to /api/v1/auth/steam/login?redirectOrigin=http%3A%2F%2F127.0.0.1%3A5200, which does not exist here",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-family",
+    "where": "header.nav.nav--centre",
+    "msg": "the nav's links and actions use 2 type families (Urbanist, DM Mono)",
+    "fix": "keep one nav on every screen: the same bar, fill, links and type",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "label-centre",
+    "where": "div.wrap > div.grid > article.rc-plan-card.span-4:nth-of-type(2) > a.btn.btn--primary \"Выбрать Pro\"",
+    "msg": "its label sits 18px off-centre (130px of room at the left, 148px at the right)",
+    "fix": "centre the label in its button, or fill the empty side with an icon",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "label-centre",
+    "where": "div.rc-cabinet-grid > div.rc-box:nth-of-type(1) > div.btn-row > a.btn.btn--primary \"Войти через Steam\"",
+    "msg": "its label sits 18px off-centre (25px of room at the left, 43px at the right) (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"Купить ключ на FunPay\")",
+    "fix": "centre the label in its button, or fill the empty side with an icon",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "stranded-action",
+    "where": "div.wrap > div.hero-text.grid > div.span-3.start-10 > a.btn.btn--primary \"Выбрать тариф\"",
+    "msg": "stands 676px across from the nearest text of its block (\"Тактический компаньон для серв\")",
+    "fix": "put the button under or beside the text it belongs to",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "h1#hero-h \"Тактический компаньон для серверов Rust\"",
+    "msg": "a headline of 5 words on 5 lines at 52px: a paragraph set in display type",
+    "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "h2#product-h \"Единый центр базы. Серверы, турели и шка\"",
+    "msg": "a section heading of 12 words on 5 lines at 48px: a paragraph set in display type",
+    "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "h2#cabinet-h \"Аккаунт и оплата. Привязка Telegram или \"",
+    "msg": "a section heading of 10 words on 4 lines at 48px: a paragraph set in display type",
+    "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#pricing \"Тарифы Одна подписка для сайта, Mini App\"",
+    "msg": "2 sections over 90 words a screen outside the UI mocks (\"Тарифы Одна подписка для\" 112, \"Частые вопросы\" 99); 59 words a screen across the page (416 words in 7 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav.nav--centre",
+    "msg": "the nav stays on screen with 5 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "loop-cycle",
+    "where": "section#product > div.wrap > div.ui.app > div.app__pane.app__pane--open",
+    "msg": "a fragment loop of 1.6 s: under the 2.5-4 s cycle, it reads as blinking",
+    "fix": "set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.skip-link:nth-of-type(1) \"Перейти к содержанию\"",
+    "msg": "the first Tab stop is \"Перейти к содержанию\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "share-meta",
+    "where": "head",
+    "msg": "the head lacks og:image, an icon: a shared link shows no picture or title of its own",
+    "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2) \"выбрать тариф\"",
+    "msg": "\"выбрать тариф\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "form-fields",
+    "where": "div.wrap:nth-of-type(1) > div.rc-cabinet-grid:nth-of-type(2) > div.rc-box:nth-of-type(1) > form",
+    "msg": "the form has no status line (role=\"status\"): sending, sent and errors are never read out",
+    "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "form-fields",
+    "where": "div.wrap:nth-of-type(1) > div.rc-cabinet-grid:nth-of-type(2) > div.rc-box:nth-of-type(2) > form",
+    "msg": "the submit button is disabled before anything is typed: it says nothing about what is missing",
+    "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#features / section#pricing",
+    "msg": "510px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#faq \"Частые вопросыБезопасность, аккаунты и п\"",
+    "msg": "the content fills 54.2% of the section's height (489 of 900px): 55% or more (40% WARN) (SR-3)",
+    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div.section-head.rc-pricing-head > div.rc-controls > div.rc-seg:nth-of-type(1) > button:nth-of-type(1) \"14д (Вайп)\"",
+    "msg": "a 89x38px tap target (and 4 more like it on this screen): under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div.closing__links > div.grid > div.span-4.rc-col-left > a.rc-footer-brand \"R Rust Companion\"",
+    "msg": "a 177x22px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#features \"Преимущества платформы. Четыре модуля дл\"",
+    "msg": "pictures, effects and mocks cover 23% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "button-styles",
+    "where": "div.wrap > div.hero-text.grid > div.span-3.start-10 > a.btn.btn--primary \"Выбрать тариф\"",
+    "msg": "on the phone 4 buttons run the full width of their column, but  \"Выбрать тариф\" is 182px of 342px: one action in two sizes",
+    "fix": "give every button the same width rule on the phone: all full width, or all at their own width",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--triptych / section#product",
+    "msg": "118px between these sections, -37% against the median 188px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui.ui-panel > ol.ui-pipe__steps > li.ui-pipe__step:nth-of-type(4) > code.ui-pipe__cmd \"burn_rate 24h\"",
+    "msg": "2 lines of div.ui.ui-panel fade out under its edge (\"burn_rate 24h\", \"5m tick\"): drawn at a fraction of #7e7e7e on #0f0f0f, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [
+   "check.mjs could not run (exit 2: no Chrome found (set CHROME_PATH))"
+  ],
+  "seconds": {
+   "consistency": 108,
+   "layout": 0
+  }
+ },
+ "open": [
+  {
+   "check": "no-visual",
+   "where": "section#features \"Преимущества платформы. Четыре модуля дл\"",
+   "msg": "pictures, effects and mocks cover 10% of this section; a feature section needs a visual (about 25% or more)",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#features \"Преимущества платформы. Четыре модуля дл\""
+   ]
+  },
+  {
+   "check": "copy-headings",
+   "where": "h2#pricing-h \"Тарифы Одна подписка для сайта, Mini App\"",
+   "msg": "\"Тарифы Одна подписка для сайта, Mini App, бота и ПК.\" names no product, part, place or section (3 headings like it; at most one brand line per page) (and 2 more like it: \"Безопасность Easy Anti-C\", \"Оплата подписки на FunPa\")",
+   "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-headings"
+   ],
+   "wheres": [
+    "h2#pricing-h \"Тарифы Одна подписка для сайта, Mini App\""
+   ]
+  },
+  {
+   "check": "off-grid",
+   "where": "div.wrap > div.grid > div.span-5.rc-col-left > a.btn.btn--secondary \"Перейти к тарифам\"",
+   "msg": "left edge at 89px, 9px off the page margin at 80px (23 elements, like p)",
+   "fix": "move it onto the page margin, or the column edge its section uses",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-grid"
+   ],
+   "wheres": [
+    "div.wrap > div.grid > div.span-5.rc-col-left > a.btn.btn--secondary \"Перейти к тарифам\""
+   ]
+  },
+  {
+   "check": "run-on",
+   "where": "h2#pricing-h \"Тарифы Одна подписка для сайта, Mini App\"",
+   "msg": "\"Тарифы | Одна подписка для сайта,\": the heading runs its first sentence into the grey second one with no stop",
+   "fix": "end the heading's first sentence with a full stop before its grey second one (\"Rooms and prices. Breakfast included.\")",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "run-on"
+   ],
+   "wheres": [
+    "h2#pricing-h \"Тарифы Одна подписка для сайта, Mini App\""
+   ]
+  },
+  {
+   "check": "cut-text",
+   "where": "div.ui.ui-panel > ol.ui-pipe__steps > li.ui-pipe__step:nth-of-type(4) > span.ui-pipe__nm \"Storage Monitor Snapshot\"",
+   "msg": "cut 3px at the bottom by the overflow of div.wrap > div.ui.app > div.app__pane.app__pane--open > div.ui.ui-panel",
+   "fix": "give the text room: no overflow clipping a line, no line past its box",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "cut-text"
+   ],
+   "wheres": [
+    "div.ui.ui-panel > ol.ui-pipe__steps > li.ui-pipe__step:nth-of-type(4) > span.ui-pipe__nm \"Storage Monitor Snapshot\""
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 35,
+ "at": "2026-11-29T16:56:14.977Z",
+ "openTold": true
+}

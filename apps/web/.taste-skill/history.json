@@ -1,0 +1,37 @@
+{
+ "palettes": [
+  "soot-pale-lime"
+ ],
+ "types": [
+  "urbanist"
+ ],
+ "dealt": [
+  "urbanist",
+  "geist",
+  "mona"
+ ],
+ "moments": [
+  {
+   "id": "iris-opens",
+   "at": "2026-11-29T16:42:06.133Z",
+   "seed": "95713c0b"
+  },
+  {
+   "id": "letters-assemble",
+   "at": "2026-11-29T16:42:06.133Z",
+   "seed": "95713c0b"
+  }
+ ],
+ "grounds": [
+  {
+   "id": "mist",
+   "at": "2026-11-29T16:42:40.188Z",
+   "seed": "1795970560187-e08tfq"
+  },
+  {
+   "id": "band",
+   "at": "2026-11-29T16:42:40.188Z",
+   "seed": "1795970560187-e08tfq"
+  }
+ ]
+}

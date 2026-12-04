@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@theme {
+  --color-app-bg: #0e1017;
+  --color-app-surface: #171a24;
+  --color-app-accent: #e05b32;
+}

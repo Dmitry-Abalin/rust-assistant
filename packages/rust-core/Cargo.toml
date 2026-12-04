@@ -1,0 +1,8 @@
+[package]
+name = "rust-core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure Rust domain computation crate for raid costs, decay timers, and grid coordinates"
+
+[lib]
+crate-type = ["rlib"]

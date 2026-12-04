@@ -1,0 +1,26 @@
+{
+  "name": "@rust-saas/call-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@rust-saas/db": "workspace:*",
+    "@rust-saas/shared-types": "workspace:*",
+    "bullmq": "^5.53.0",
+    "dotenv": "^16.5.0",
+    "ioredis": "^5.6.1",
+    "pino": "^9.6.0",
+    "telegram": "^2.26.22",
+    "zod": "^3.24.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}

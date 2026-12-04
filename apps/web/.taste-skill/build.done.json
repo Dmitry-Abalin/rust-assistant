@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "dir": "D:\\Programs\\Rust\\apps\\web",
+ "kind": "software",
+ "start": "2026-11-29T16:42:06.062Z",
+ "by": "start.mjs",
+ "url": null,
+ "root": "dist",
+ "category": "Tactical companion for Rust servers",
+ "primary": "Выбрать тариф"
+}

@@ -1,0 +1,49 @@
+name: Deploy Mini App to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/miniapp/**'
+      - 'packages/shared-types/**'
+      - 'packages/ui-core/**'
+      - '.github/workflows/deploy-miniapp.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Mini App and workspace dependencies
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_WS_URL: ${{ vars.VITE_WS_URL }}
+          VITE_ENABLE_MOCK_MODE: ${{ vars.VITE_ENABLE_MOCK_MODE || 'false' }}
+        run: pnpm --filter @rust-saas/miniapp... build
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/miniapp/dist --project-name=${{ vars.CF_PAGES_PROJECT || 'rust-miniapp' }} --branch=${{ github.ref_name }}
