@@ -24,16 +24,63 @@ interface VendingAlertItem {
   notifyTg: boolean;
 }
 
-const VENDING_ITEM_PRESETS = [
-  { label: 'Любой товар (по названию)', itemId: '' },
-  { label: 'AK-47 (1545779598)', itemId: '1545779598' },
-  { label: 'C4 (1248356124)', itemId: '1248356124' },
-  { label: 'Rocket (-742865266)', itemId: '-742865266' },
-  { label: 'Sulfur (-1581843485)', itemId: '-1581843485' },
-  { label: 'Scrap (-932201673)', itemId: '-932201673' },
-  { label: 'HQM (317398316)', itemId: '317398316' },
-  { label: 'Jackhammer (1488979457)', itemId: '1488979457' },
-  { label: 'Garage Door (-148229307)', itemId: '-148229307' },
+type VendingCategory = 'all' | 'raid' | 'teas' | 'pies' | 'gear' | 'resources' | 'bp';
+
+interface VendingPresetItem {
+  label: string;
+  itemId: string;
+  category: Exclude<VendingCategory, 'all' | 'bp'>;
+  iconFile?: string;
+  emoji: string;
+  bpPopular?: boolean;
+  aliases?: string;
+}
+
+const VENDING_CATEGORIES: Array<{ id: VendingCategory; label: string }> = [
+  { id: 'all', label: 'Все' },
+  { id: 'raid', label: '💣 Рейд' },
+  { id: 'teas', label: '🍵 Чаи' },
+  { id: 'pies', label: '🥧 Пироги' },
+  { id: 'gear', label: '🔫 Оружие/Броня' },
+  { id: 'resources', label: '🪨 Ресурсы' },
+  { id: 'bp', label: '📘 Чертежи (BP)' },
+];
+
+const VENDING_ITEM_PRESETS: VendingPresetItem[] = [
+  // Рейд
+  { label: 'C4', itemId: '1248356124', category: 'raid', iconFile: 'explosive.timed.png', emoji: '💣', bpPopular: true, aliases: 'с4 взрывчатка c4' },
+  { label: 'Rocket', itemId: '-742865266', category: 'raid', iconFile: 'ammo.rocket.basic.png', emoji: '🚀', bpPopular: true, aliases: 'ракета rocket' },
+  { label: 'HV Rocket', itemId: '-1841918730', category: 'raid', iconFile: 'ammo.rocket.basic.png', emoji: '🚀', bpPopular: true, aliases: 'скоростная ракета hv' },
+  // Чаи на фарм
+  { label: 'Pure Ore Tea', itemId: '1729374708', category: 'teas', emoji: '🍵', aliases: 'чай руда фарм pure ore tea' },
+  { label: 'Pure Wood Tea', itemId: '-557539629', category: 'teas', emoji: '🍵', aliases: 'чай дерево фарм pure wood tea' },
+  { label: 'Pure Scrap Tea', itemId: '2024467711', category: 'teas', emoji: '🍵', aliases: 'чай скрап бочки pure scrap tea' },
+  // Пироги
+  { label: 'Bear Pie', itemId: '2039177180', category: 'pies', emoji: '🥧', aliases: 'медвежий пирог руда bear pie' },
+  { label: 'Pork Pie', itemId: '1467878256', category: 'pies', emoji: '🥧', aliases: 'свиной пирог скрап pork pie' },
+  { label: 'Apple Pie', itemId: '4384538', category: 'pies', emoji: '🥧', aliases: 'яблочный пирог дерево apple pie' },
+  { label: 'Pumpkin Pie', itemId: '-1488408786', category: 'pies', iconFile: 'pumpkin.png', emoji: '🥧', aliases: 'тыквенный пирог pumpkin pie' },
+  // Оружие, броня и база
+  { label: 'AK-47', itemId: '1545779598', category: 'gear', emoji: '🔫', bpPopular: true, aliases: 'ак калаш assault rifle' },
+  { label: 'LR-300', itemId: '-1812555177', category: 'gear', emoji: '🔫', aliases: 'лр lr300' },
+  { label: 'MP5A4', itemId: '1318558775', category: 'gear', emoji: '🔫', bpPopular: true, aliases: 'мп5 mp5' },
+  { label: 'Thompson', itemId: '-1758372725', category: 'gear', emoji: '🔫', bpPopular: true, aliases: 'томпсон томмик thompson' },
+  { label: 'SAR', itemId: '-904863145', category: 'gear', emoji: '🔫', bpPopular: true, aliases: 'берданка полуавтомат sar semiauto' },
+  { label: 'Bolt Action', itemId: '1588298435', category: 'gear', emoji: '🎯', bpPopular: true, aliases: 'болт снайперка bolt' },
+  { label: 'L96 Rifle', itemId: '-778367295', category: 'gear', emoji: '🎯', aliases: 'л96 снайперка l96' },
+  { label: 'M39 Rifle', itemId: '28201841', category: 'gear', emoji: '🎯', aliases: 'м39 m39' },
+  { label: 'M249', itemId: '-2069578888', category: 'gear', emoji: '🔫', aliases: 'пулемет m249' },
+  { label: 'Facemask', itemId: '-194953424', category: 'gear', emoji: '🪖', bpPopular: true, aliases: 'маска мвк facemask' },
+  { label: 'Chest Plate', itemId: '1110385766', category: 'gear', emoji: '🦺', bpPopular: true, aliases: 'нагрудник мвк chestplate' },
+  { label: 'Auto Turret', itemId: '-2139580305', category: 'gear', emoji: '🤖', bpPopular: true, aliases: 'турель autoturret' },
+  { label: 'Jackhammer', itemId: '1488979457', category: 'gear', iconFile: 'jackhammer.png', emoji: '⛏️', aliases: 'отбойник бур jackhammer' },
+  { label: 'Armored Door', itemId: '-139037392', category: 'gear', iconFile: 'door.hinged.toptier.png', emoji: '🚪', bpPopular: true, aliases: 'мвк дверь armored door' },
+  // Ресурсы
+  { label: 'Sulfur', itemId: '-1581843485', category: 'resources', iconFile: 'sulfur.png', emoji: '🟡', aliases: 'сера sulfur' },
+  { label: 'Sulfur Ore', itemId: '-1779183908', category: 'resources', iconFile: 'sulfur.png', emoji: '🪨', aliases: 'серная руда sulfur ore' },
+  { label: 'HQM', itemId: '317398316', category: 'resources', iconFile: 'metal.refined.png', emoji: '🔩', aliases: 'мвк hqm' },
+  { label: 'Low Grade', itemId: '-946369541', category: 'resources', iconFile: 'lowgradefuel.png', emoji: '⛽', aliases: 'тнк топливо low grade' },
+  { label: 'Cloth', itemId: '-858312878', category: 'resources', iconFile: 'cloth.png', emoji: '🧶', aliases: 'ткань cloth' },
 ];
 
 const CURRENCY_PRESETS = [
@@ -43,6 +90,38 @@ const CURRENCY_PRESETS = [
   { label: 'HQM (317398316)', itemId: '317398316' },
   { label: 'Metal Frags (69511070)', itemId: '69511070' },
 ];
+
+function VendingItemBadge({
+  item,
+  isBp,
+}: {
+  item: Pick<VendingPresetItem, 'iconFile' | 'emoji' | 'label'>;
+  isBp?: boolean;
+}) {
+  return (
+    <span
+      className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border ${
+        isBp ? 'border-sky-400/50 bg-sky-950/80' : 'border-white/10 bg-app-surface'
+      }`}
+    >
+      {item.iconFile ? (
+        <img
+          src={`${import.meta.env.BASE_URL}icons/${item.iconFile}`}
+          alt={item.label}
+          className="h-6 w-6 object-contain"
+          loading="lazy"
+        />
+      ) : (
+        <span className="text-base leading-none">{item.emoji}</span>
+      )}
+      {isBp && (
+        <span className="absolute right-0 bottom-0 rounded-tl bg-sky-500 px-1 text-[8px] font-bold leading-tight text-white">
+          BP
+        </span>
+      )}
+    </span>
+  );
+}
 
 interface AlertsTabProps {
   telegramId: string;
@@ -63,11 +142,25 @@ export function AlertsTab({
 }: AlertsTabProps) {
   const queryClient = useQueryClient();
   const [vServerId, setVServerId] = useState(selectedServerId);
+  const [vCategory, setVCategory] = useState<VendingCategory>('all');
+  const [vSearch, setVSearch] = useState('');
   const [vItemId, setVItemId] = useState('');
   const [vItemName, setVItemName] = useState('');
   const [vCurrencyId, setVCurrencyId] = useState('-932201673');
   const [vMaxPrice, setVMaxPrice] = useState('');
   const [vMinStock, setVMinStock] = useState('1');
+
+  const filteredPresets = VENDING_ITEM_PRESETS.filter((item) => {
+    if (vCategory === 'bp' && !item.bpPopular) return false;
+    if (vCategory !== 'all' && vCategory !== 'bp' && item.category !== vCategory) return false;
+    const q = vSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      item.label.toLowerCase().includes(q) ||
+      item.itemId.includes(q) ||
+      (item.aliases?.toLowerCase().includes(q) ?? false)
+    );
+  });
 
   const vendingQuery = useQuery<{ items: VendingAlertItem[] }>({
     queryKey: ['vending-alerts', telegramId],
@@ -222,78 +315,134 @@ export function AlertsTab({
         </p>
 
         <form
-          className="mt-2 grid grid-cols-1 gap-2 rounded-xl border border-white/5 bg-app-bg p-3 text-xs sm:grid-cols-2"
+          className="mt-2 flex flex-col gap-2.5 rounded-xl border border-white/5 bg-app-bg p-3 text-xs"
           onSubmit={(e) => {
             e.preventDefault();
             createVendingMutation.mutate();
           }}
         >
-          {servers.length > 0 && (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {servers.length > 0 && (
+              <select
+                value={vServerId || selectedServerId || servers[0]?.serverId || ''}
+                onChange={(e) => setVServerId(e.target.value)}
+                className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text"
+              >
+                {servers.map((s) => (
+                  <option key={s.serverId} value={s.serverId}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <input
+              value={vSearch}
+              onChange={(e) => setVSearch(e.target.value)}
+              placeholder="Поиск предмета (чай, пирог, ак, с4)..."
+              className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text outline-none focus:border-app-accent"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {VENDING_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setVCategory(cat.id)}
+                className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                  vCategory === cat.id
+                    ? 'border-app-accent/60 bg-app-accent/20 text-app-accent'
+                    : 'border-white/10 bg-app-surface text-app-muted hover:text-app-text'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid max-h-48 grid-cols-3 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => setVItemId('')}
+              className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 text-center transition ${
+                vItemId === ''
+                  ? 'border-app-accent bg-app-accent/15 text-white'
+                  : 'border-white/10 bg-app-surface/70 text-app-muted hover:border-white/25'
+              }`}
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-app-surface text-sm">
+                🔎
+              </span>
+              <span className="line-clamp-1 w-full text-[10px]">Любой</span>
+            </button>
+            {filteredPresets.map((item) => {
+              const selected = vItemId === item.itemId;
+              const isBpView = vCategory === 'bp';
+              return (
+                <button
+                  key={item.itemId}
+                  type="button"
+                  onClick={() => {
+                    setVItemId(item.itemId);
+                    if (!vItemName) setVItemName(isBpView ? `${item.label} (BP)` : item.label);
+                  }}
+                  className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 text-center transition ${
+                    selected
+                      ? 'border-app-accent bg-app-accent/15 text-white'
+                      : 'border-white/10 bg-app-surface/70 text-app-text hover:border-white/25'
+                  }`}
+                >
+                  <VendingItemBadge item={item} isBp={isBpView} />
+                  <span className="line-clamp-1 w-full text-[10px] font-medium">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input
+              value={vItemName}
+              onChange={(e) => setVItemName(e.target.value)}
+              placeholder="Название / фильтр магазина (опц.)"
+              className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text outline-none"
+            />
             <select
-              value={vServerId || selectedServerId || servers[0]?.serverId || ''}
-              onChange={(e) => setVServerId(e.target.value)}
+              value={vCurrencyId}
+              onChange={(e) => setVCurrencyId(e.target.value)}
               className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text"
             >
-              {servers.map((s) => (
-                <option key={s.serverId} value={s.serverId}>
-                  {s.name}
+              {CURRENCY_PRESETS.map((c) => (
+                <option key={c.label} value={c.itemId}>
+                  {c.label}
                 </option>
               ))}
             </select>
-          )}
-          <select
-            value={vItemId}
-            onChange={(e) => setVItemId(e.target.value)}
-            className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text"
-          >
-            {VENDING_ITEM_PRESETS.map((p) => (
-              <option key={p.label} value={p.itemId}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-          <input
-            value={vItemName}
-            onChange={(e) => setVItemName(e.target.value)}
-            placeholder="Название / фильтр магазина (опц.)"
-            className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text outline-none"
-          />
-          <select
-            value={vCurrencyId}
-            onChange={(e) => setVCurrencyId(e.target.value)}
-            className="rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text"
-          >
-            {CURRENCY_PRESETS.map((c) => (
-              <option key={c.label} value={c.itemId}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          <div className="flex gap-2">
-            <input
-              type="number"
-              min={0}
-              value={vMaxPrice}
-              onChange={(e) => setVMaxPrice(e.target.value)}
-              placeholder="Макс. цена"
-              className="w-1/2 rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text outline-none"
-            />
-            <input
-              type="number"
-              min={1}
-              value={vMinStock}
-              onChange={(e) => setVMinStock(e.target.value)}
-              placeholder="Мин. остаток"
-              className="w-1/2 rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text outline-none"
-            />
+            <div className="flex gap-2">
+              <input
+                type="number"
+                min={0}
+                value={vMaxPrice}
+                onChange={(e) => setVMaxPrice(e.target.value)}
+                placeholder="Макс. цена"
+                className="w-1/2 rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text outline-none"
+              />
+              <input
+                type="number"
+                min={1}
+                value={vMinStock}
+                onChange={(e) => setVMinStock(e.target.value)}
+                placeholder="Мин. остаток"
+                className="w-1/2 rounded-lg border border-white/10 bg-app-surface px-2.5 py-1.5 text-app-text outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={createVendingMutation.isPending || (!servers.length && !selectedServerId)}
+              className="rounded-lg bg-app-accent px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            >
+              + Добавить фильтр
+            </button>
           </div>
-          <button
-            type="submit"
-            disabled={createVendingMutation.isPending || (!servers.length && !selectedServerId)}
-            className="rounded-lg bg-app-accent px-3 py-1.5 font-semibold text-white disabled:opacity-50"
-          >
-            + Добавить фильтр
-          </button>
         </form>
 
         {vendingQuery.data?.items && vendingQuery.data.items.length > 0 && (

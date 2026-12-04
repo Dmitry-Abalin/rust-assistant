@@ -95,10 +95,12 @@ function createMockResponse(path: string): Response {
       expiresAt: null,
     });
   }
+  if (cleanPath === '/api/v1/vending-alerts') {
+    return mockJsonResponse({ items: [] });
+  }
   if (
     cleanPath === '/api/v1/clans' ||
     cleanPath === '/api/v1/alerts/logs' ||
-    cleanPath === '/api/v1/vending-alerts' ||
     cleanPath === '/api/v1/tools/decay'
   ) {
     return mockJsonResponse([]);
