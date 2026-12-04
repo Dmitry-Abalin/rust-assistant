@@ -1,6 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, Inject, NotFoundException, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
+import { eq, vendingAlerts, type Database } from '@rust-saas/db';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { AuthGuard, CurrentUser, type AuthenticatedUser } from '../../common/auth.guard.js';
+import { assertScenarioAccess, assertUserServerAccess } from '../../common/ownership.js';
+import { DB_TOKEN } from '../../infra/infra.module.js';
 import { AutomationService } from './automation.service.js';
 
 class CreateScenarioDto {
@@ -68,9 +72,10 @@ class UpdateScenarioDto {
 }
 
 class CreateVendingAlertDto {
-  @ApiProperty({ example: '871808957' })
+  @ApiProperty({ required: false, example: '871808957' })
+  @IsOptional()
   @IsString()
-  telegramId!: string;
+  telegramId?: string;
 
   @ApiProperty({ example: '00000000-0000-0000-0000-000000000000' })
   @IsString()
@@ -139,52 +144,88 @@ class UpdateVendingAlertDto {
 }
 
 @ApiTags('automation')
+@UseGuards(AuthGuard)
 @Controller()
 export class AutomationController {
-  constructor(private readonly automationService: AutomationService) {}
+  constructor(
+    private readonly automationService: AutomationService,
+    @Inject(DB_TOKEN) private readonly db: Database,
+  ) {}
+
+  private async assertVendingAlertOwner(id: string, userId: string): Promise<void> {
+    const [alert] = await this.db
+      .select({ userId: vendingAlerts.userId })
+      .from(vendingAlerts)
+      .where(eq(vendingAlerts.id, id))
+      .limit(1);
+    if (!alert) throw new NotFoundException('Vending alert not found');
+    if (alert.userId !== userId) throw new ForbiddenException('No access to this vending alert');
+  }
 
   @Get('servers/:userServerId/storage')
-  getStorageStatus(@Param('userServerId') userServerId: string) {
+  async getStorageStatus(@CurrentUser() user: AuthenticatedUser, @Param('userServerId') userServerId: string) {
+    await assertUserServerAccess(this.db, userServerId, user.userId);
     return this.automationService.getStorageStatus(userServerId);
   }
 
   @Get('servers/:userServerId/scenarios')
-  listScenarios(@Param('userServerId') userServerId: string) {
+  async listScenarios(@CurrentUser() user: AuthenticatedUser, @Param('userServerId') userServerId: string) {
+    await assertUserServerAccess(this.db, userServerId, user.userId);
     return this.automationService.listScenarios(userServerId);
   }
 
   @Post('servers/:userServerId/scenarios')
-  createScenario(@Param('userServerId') userServerId: string, @Body() dto: CreateScenarioDto) {
+  async createScenario(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('userServerId') userServerId: string,
+    @Body() dto: CreateScenarioDto,
+  ) {
+    await assertUserServerAccess(this.db, userServerId, user.userId);
     return this.automationService.createScenario(userServerId, dto);
   }
 
   @Put('scenarios/:id')
-  updateScenario(@Param('id') id: string, @Body() dto: UpdateScenarioDto) {
+  async updateScenario(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateScenarioDto,
+  ) {
+    await assertScenarioAccess(this.db, id, user.userId);
     return this.automationService.updateScenario(id, dto);
   }
 
   @Delete('scenarios/:id')
-  deleteScenario(@Param('id') id: string) {
+  async deleteScenario(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
+    await assertScenarioAccess(this.db, id, user.userId);
     return this.automationService.deleteScenario(id);
   }
 
   @Get('vending-alerts')
-  listVendingAlerts(@Query('telegramId') telegramId: string) {
-    return this.automationService.listVendingAlerts(telegramId);
+  listVendingAlerts(@CurrentUser() user: AuthenticatedUser) {
+    return this.automationService.listVendingAlerts(user.telegramId ?? '');
   }
 
   @Post('vending-alerts')
-  createVendingAlert(@Body() dto: CreateVendingAlertDto) {
-    return this.automationService.createVendingAlert(dto);
+  createVendingAlert(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateVendingAlertDto) {
+    return this.automationService.createVendingAlert({
+      ...dto,
+      telegramId: user.telegramId ?? '',
+    });
   }
 
   @Put('vending-alerts/:id')
-  updateVendingAlert(@Param('id') id: string, @Body() dto: UpdateVendingAlertDto) {
+  async updateVendingAlert(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateVendingAlertDto,
+  ) {
+    await this.assertVendingAlertOwner(id, user.userId);
     return this.automationService.updateVendingAlert(id, dto);
   }
 
   @Delete('vending-alerts/:id')
-  deleteVendingAlert(@Param('id') id: string) {
+  async deleteVendingAlert(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
+    await this.assertVendingAlertOwner(id, user.userId);
     return this.automationService.deleteVendingAlert(id);
   }
 }

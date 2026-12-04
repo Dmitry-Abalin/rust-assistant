@@ -1,13 +1,16 @@
-import { Body, Controller, ForbiddenException, Get, Headers, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Post, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { AuthGuard, CurrentUser, type AuthenticatedUser } from '../../common/auth.guard.js';
+import { assertTimingSafeSecret } from '../../common/ownership.js';
 import { env } from '../../config/env.js';
 import { AuthService } from '../auth/auth.service.js';
 import { SubscriptionsService } from './subscriptions.service.js';
 
 class ActivateKeyDto {
+  @IsOptional()
   @IsString()
-  telegramId!: string;
+  telegramId?: string;
 
   @IsString()
   code!: string;
@@ -91,15 +94,17 @@ export class SubscriptionsController {
   }
 
   @Get('status')
-  @ApiOperation({ summary: 'Get subscription status for a Telegram user' })
-  getStatus(@Query('telegramId') telegramId?: string) {
-    return this.subsService.getStatus(telegramId);
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Get subscription status for authenticated user' })
+  getStatus(@CurrentUser() user: AuthenticatedUser) {
+    return this.subsService.getStatus(user.telegramId ?? undefined);
   }
 
   @Post('activate')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Activate an encrypted/signed FunPay license key' })
-  activate(@Body() dto: ActivateKeyDto) {
-    return this.subsService.activateKey(dto.telegramId, dto.code);
+  activate(@CurrentUser() user: AuthenticatedUser, @Body() dto: ActivateKeyDto) {
+    return this.subsService.activateKeyForUser(user.userId, dto.code);
   }
 
   @Post('activate-web')
@@ -130,9 +135,7 @@ export class SubscriptionsController {
   @Post('webhook')
   @ApiOperation({ summary: 'Payment gateway webhook to extend subscription by userId' })
   paymentWebhook(@Headers('x-admin-secret') secret: string | undefined, @Body() dto: PaymentWebhookDto) {
-    if (!secret || secret !== env.ENCRYPTION_MASTER_KEY) {
-      throw new ForbiddenException('Invalid webhook secret');
-    }
+    assertTimingSafeSecret(secret, env.ADMIN_API_SECRET || env.ENCRYPTION_MASTER_KEY, 'Invalid webhook secret');
     return this.subsService.extendByUserId(dto.userId, dto.durationDays, dto.tier ?? 'pro');
   }
 
@@ -142,9 +145,7 @@ export class SubscriptionsController {
     @Headers('x-admin-secret') secret: string | undefined,
     @Body() dto: GenerateKeysDto,
   ) {
-    if (!secret || secret !== env.ENCRYPTION_MASTER_KEY) {
-      throw new ForbiddenException('Invalid admin secret');
-    }
+    assertTimingSafeSecret(secret, env.ADMIN_API_SECRET || env.ENCRYPTION_MASTER_KEY, 'Invalid admin secret');
     return this.subsService.generateKeys({
       durationDays: dto.durationDays,
       count: dto.count ?? 1,
@@ -158,9 +159,7 @@ export class SubscriptionsController {
     @Headers('x-admin-secret') secret: string | undefined,
     @Body() dto: ExtendSubscriptionDto,
   ) {
-    if (!secret || secret !== env.ENCRYPTION_MASTER_KEY) {
-      throw new ForbiddenException('Invalid admin secret');
-    }
+    assertTimingSafeSecret(secret, env.ADMIN_API_SECRET || env.ENCRYPTION_MASTER_KEY, 'Invalid admin secret');
     return this.subsService.extendForUser(dto.target, dto.durationDays, dto.tier ?? 'pro');
   }
 }

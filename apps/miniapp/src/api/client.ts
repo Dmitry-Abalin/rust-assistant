@@ -125,10 +125,21 @@ function createMockResponse(path: string): Response {
   return mockJsonResponse({});
 }
 
-/** Drop-in `fetch` wrapper that applies `VITE_API_BASE_URL` and optional `VITE_ENABLE_MOCK_MODE`. */
+/** Drop-in `fetch` wrapper that applies `VITE_API_BASE_URL`, Telegram `initData`, and optional mock mode. */
 export function apiFetch(path: string, init?: RequestInit): Promise<Response> {
   if (IS_MOCK_MODE) {
     return Promise.resolve(createMockResponse(path));
   }
-  return fetch(resolveApiUrl(path), init);
+  const headers = new Headers(init?.headers);
+  const initData = (
+    window as unknown as { Telegram?: { WebApp?: { initData?: string } } }
+  ).Telegram?.WebApp?.initData;
+  if (initData && !headers.has('x-telegram-init-data')) {
+    headers.set('x-telegram-init-data', initData);
+  }
+  const webToken = localStorage.getItem('rc_web_token');
+  if (webToken && !headers.has('authorization')) {
+    headers.set('authorization', `Bearer ${webToken}`);
+  }
+  return fetch(resolveApiUrl(path), { ...init, headers });
 }

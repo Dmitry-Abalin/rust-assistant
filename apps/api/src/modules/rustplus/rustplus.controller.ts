@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { BadRequestException, Body, Controller, Delete, Get, Inject, NotFoundException, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Inject, NotFoundException, Param, Post, Put, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
 import {
   alarmRules,
@@ -22,7 +22,9 @@ import { IsBoolean, IsInt, IsOptional, IsString } from 'class-validator';
 import type { Redis } from 'ioredis';
 import fetch from 'node-fetch';
 import { SocksProxyAgent } from 'socks-proxy-agent';
+import { AuthGuard, CurrentUser, type AuthenticatedUser } from '../../common/auth.guard.js';
 import { CryptoService } from '../../common/crypto.service.js';
+import { assertDeviceAccess, assertServerAccess, assertUserServerAccess } from '../../common/ownership.js';
 import { env } from '../../config/env.js';
 import { DB_TOKEN, REDIS_TOKEN } from '../../infra/infra.module.js';
 
@@ -39,9 +41,10 @@ const AndroidFCM = require('@liamcottle/push-receiver/src/android/fcm') as {
 };
 
 class RegisterRustplusTokenDto {
-  @ApiProperty({ example: '123456789' })
+  @ApiProperty({ required: false, example: '123456789' })
+  @IsOptional()
   @IsString()
-  telegramId!: string;
+  telegramId?: string;
 
   @ApiProperty({ description: 'Raw Rust+ JWT, {Token, SteamId} JSON, or rustplus.config.json' })
   @IsString()
@@ -49,9 +52,10 @@ class RegisterRustplusTokenDto {
 }
 
 class SaveFcmCredentialsDto {
-  @ApiProperty()
+  @ApiProperty({ required: false })
+  @IsOptional()
   @IsString()
-  userId!: string;
+  userId?: string;
 
   @ApiProperty({ description: 'JSON-serialized FCM credentials' })
   @IsString()
@@ -119,6 +123,7 @@ class InviteServerCollaboratorDto {
 }
 
 @ApiTags('rustplus')
+@UseGuards(AuthGuard)
 @Controller()
 export class RustplusController {
   private readonly agent = env.OUTBOUND_PROXY_URL
@@ -132,12 +137,12 @@ export class RustplusController {
   ) {}
 
   @Put('rustplus/credentials')
-  async saveCredentials(@Body() dto: SaveFcmCredentialsDto) {
+  async saveCredentials(@CurrentUser() currentUser: AuthenticatedUser, @Body() dto: SaveFcmCredentialsDto) {
     const { ciphertext, nonce } = this.crypto.encrypt(dto.fcmCredentialsJson);
     await this.db
       .insert(rustplusCredentials)
       .values({
-        userId: dto.userId,
+        userId: currentUser.userId,
         fcmCredentialsEnc: ciphertext,
         nonce,
         isListenerActive: true,
@@ -155,7 +160,7 @@ export class RustplusController {
     const cmd = RustPlusCmdSchema.parse({
       type: 'FCM_CONTROL',
       reqId: randomUUID(),
-      userId: dto.userId,
+      userId: currentUser.userId,
       action: 'start',
     });
     await this.redis.publish(PubSubChannels.rustplusCmd, JSON.stringify(cmd));
@@ -163,11 +168,10 @@ export class RustplusController {
   }
 
   @Post('rustplus/auth/token')
-  async registerRustplusToken(@Body() dto: RegisterRustplusTokenDto) {
-    const tgBigInt = BigInt(dto.telegramId);
-    let [user] = await this.db.select().from(users).where(eq(users.telegramId, tgBigInt)).limit(1);
+  async registerRustplusToken(@CurrentUser() currentUser: AuthenticatedUser, @Body() dto: RegisterRustplusTokenDto) {
+    const [user] = await this.db.select().from(users).where(eq(users.id, currentUser.userId)).limit(1);
     if (!user) {
-      [user] = await this.db.insert(users).values({ telegramId: tgBigInt }).returning();
+      throw new NotFoundException({ code: 'USER_NOT_FOUND', message: 'User not found' });
     }
 
     const raw = dto.tokenInput.trim();
@@ -310,29 +314,17 @@ export class RustplusController {
   }
 
   @Get('rustplus/status')
-  async getRustplusStatus(@Query('telegramId') telegramId: string) {
-    if (!telegramId) {
-      return { linked: false, isListenerActive: false, serversCount: 0 };
-    }
-    const [user] = await this.db
-      .select()
-      .from(users)
-      .where(eq(users.telegramId, BigInt(telegramId)))
-      .limit(1);
-    if (!user) {
-      return { linked: false, isListenerActive: false, serversCount: 0 };
-    }
-
+  async getRustplusStatus(@CurrentUser() currentUser: AuthenticatedUser) {
     const [creds] = await this.db
       .select()
       .from(rustplusCredentials)
-      .where(eq(rustplusCredentials.userId, user.id))
+      .where(eq(rustplusCredentials.userId, currentUser.userId))
       .limit(1);
 
     const serversList = await this.db
       .select({ id: userServers.id })
       .from(userServers)
-      .where(eq(userServers.userId, user.id));
+      .where(eq(userServers.userId, currentUser.userId));
 
     return {
       linked: Boolean(creds),
@@ -342,23 +334,16 @@ export class RustplusController {
   }
 
   @Delete('rustplus/fcm')
-  async unlinkRustplus(@Query('telegramId') telegramId: string) {
-    const [user] = await this.db
-      .select()
-      .from(users)
-      .where(eq(users.telegramId, BigInt(telegramId)))
-      .limit(1);
-    if (!user) return { unlinked: true };
-
+  async unlinkRustplus(@CurrentUser() currentUser: AuthenticatedUser) {
     await this.db
       .update(rustplusCredentials)
       .set({ isListenerActive: false, updatedAt: new Date() })
-      .where(eq(rustplusCredentials.userId, user.id));
+      .where(eq(rustplusCredentials.userId, currentUser.userId));
 
     const cmd = RustPlusCmdSchema.parse({
       type: 'FCM_CONTROL',
       reqId: randomUUID(),
-      userId: user.id,
+      userId: currentUser.userId,
       action: 'stop',
     });
     await this.redis.publish(PubSubChannels.rustplusCmd, JSON.stringify(cmd));
@@ -366,17 +351,8 @@ export class RustplusController {
   }
 
   @Get('servers')
-  async listServers(@Query('userId') userId?: string, @Query('telegramId') telegramId?: string) {
-    let resolvedUserId = userId;
-    if (!resolvedUserId && telegramId) {
-      const [u] = await this.db
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.telegramId, BigInt(telegramId)))
-        .limit(1);
-      resolvedUserId = u?.id;
-    }
-    if (!resolvedUserId) return [];
+  async listServers(@CurrentUser() currentUser: AuthenticatedUser) {
+    const resolvedUserId = currentUser.userId;
 
     const sharedRows = await this.db
       .select({ userServerId: serverCollaborators.userServerId })
@@ -411,7 +387,11 @@ export class RustplusController {
   }
 
   @Get('servers/:userServerId/collaborators')
-  async listServerCollaborators(@Param('userServerId') userServerId: string) {
+  async listServerCollaborators(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Param('userServerId') userServerId: string,
+  ) {
+    await assertUserServerAccess(this.db, userServerId, currentUser.userId);
     const rows = await this.db
       .select({
         userId: serverCollaborators.userId,
@@ -433,9 +413,11 @@ export class RustplusController {
 
   @Post('servers/:userServerId/invite')
   async inviteServerCollaborator(
+    @CurrentUser() currentUser: AuthenticatedUser,
     @Param('userServerId') userServerId: string,
     @Body() dto: InviteServerCollaboratorDto,
   ) {
+    await assertUserServerAccess(this.db, userServerId, currentUser.userId, true);
     const clean = (dto.target ?? '').trim().replace(/^@/, '');
     if (!clean) {
       throw new BadRequestException({ code: 'INVALID_TARGET', message: 'Укажите Telegram ID или @username' });
@@ -475,9 +457,11 @@ export class RustplusController {
 
   @Delete('servers/:userServerId/collaborators/:userId')
   async removeServerCollaborator(
+    @CurrentUser() currentUser: AuthenticatedUser,
     @Param('userServerId') userServerId: string,
     @Param('userId') userId: string,
   ) {
+    await assertUserServerAccess(this.db, userServerId, currentUser.userId, true);
     await this.db
       .delete(serverCollaborators)
       .where(and(eq(serverCollaborators.userServerId, userServerId), eq(serverCollaborators.userId, userId)));
@@ -485,7 +469,8 @@ export class RustplusController {
   }
 
   @Get('servers/:id/devices')
-  async listDevices(@Param('id') userServerId: string) {
+  async listDevices(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') userServerId: string) {
+    await assertUserServerAccess(this.db, userServerId, currentUser.userId);
     return this.db
       .select()
       .from(smartDevices)
@@ -493,7 +478,8 @@ export class RustplusController {
   }
 
   @Get('servers/:id/map-image')
-  async getRustplusMapImage(@Param('id') serverId: string, @Res() res: { status: (code: number) => { send: (b: unknown) => void }; setHeader: (k: string, v: string) => void; send: (b: Buffer) => void }) {
+  async getRustplusMapImage(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') serverId: string, @Res() res: { status: (code: number) => { send: (b: unknown) => void }; setHeader: (k: string, v: string) => void; send: (b: Buffer) => void }) {
+    await assertServerAccess(this.db, serverId, currentUser.userId);
     const raw = await this.redis.get(RedisKeys.serverRustplusMap(serverId)).catch(() => null);
     if (!raw) {
       res.status(404).send({ error: { code: 'RUSTPLUS_MAP_NOT_READY', message: 'Rust+ map not fetched yet' } });
@@ -508,11 +494,13 @@ export class RustplusController {
 
   @Get('servers/:id/map')
   async getServerMap(
+    @CurrentUser() currentUser: AuthenticatedUser,
     @Param('id') serverId: string,
     @Query('seed') seedParam?: string,
     @Query('size') sizeParam?: string,
     @Query('source') sourceParam: 'auto' | 'rustplus' | 'rustmaps_icons' | 'rustmaps_raw' = 'auto',
   ) {
+    await assertServerAccess(this.db, serverId, currentUser.userId);
     const [srv] = await this.db
       .select()
       .from(rustServers)
@@ -600,25 +588,29 @@ export class RustplusController {
   }
 
   @Get('servers/:id/info')
-  async getServerInfo(@Param('id') serverId: string) {
+  async getServerInfo(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') serverId: string) {
+    await assertServerAccess(this.db, serverId, currentUser.userId);
     const raw = await this.redis.get(RedisKeys.serverInfo(serverId)).catch(() => null);
     return raw ? JSON.parse(raw) : null;
   }
 
   @Get('servers/:id/markers')
-  async getServerMarkers(@Param('id') serverId: string) {
+  async getServerMarkers(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') serverId: string) {
+    await assertServerAccess(this.db, serverId, currentUser.userId);
     const raw = await this.redis.get(RedisKeys.serverMarkers(serverId)).catch(() => null);
     return raw ? (JSON.parse(raw) as Record<string, unknown>) : { updatedAt: 0, markers: [] };
   }
 
   @Get('servers/:id/team')
-  async getServerTeam(@Param('id') serverId: string, @Query('linkId') linkId = 'default') {
+  async getServerTeam(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') serverId: string, @Query('linkId') linkId = 'default') {
+    await assertServerAccess(this.db, serverId, currentUser.userId);
     const raw = await this.redis.get(RedisKeys.serverTeam(serverId, linkId)).catch(() => null);
     return raw ? (JSON.parse(raw) as Record<string, unknown>) : { updatedAt: 0, members: [] };
   }
 
   @Post('devices/group/toggle')
-  async toggleGroup(@Body() dto: ToggleGroupDto) {
+  async toggleGroup(@CurrentUser() currentUser: AuthenticatedUser, @Body() dto: ToggleGroupDto) {
+    await assertUserServerAccess(this.db, dto.userServerId, currentUser.userId);
     const rows = await this.db
       .select({
         entityId: smartDevices.entityId,
@@ -644,7 +636,8 @@ export class RustplusController {
   }
 
   @Post('devices/:id/toggle')
-  async toggleDevice(@Param('id') deviceId: string, @Body() dto: ToggleDeviceDto) {
+  async toggleDevice(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') deviceId: string, @Body() dto: ToggleDeviceDto) {
+    await assertDeviceAccess(this.db, deviceId, currentUser.userId);
     const [row] = await this.db
       .select({
         entityId: smartDevices.entityId,
@@ -674,7 +667,8 @@ export class RustplusController {
   }
 
   @Get('devices/:id/alarm-rule')
-  async getAlarmRule(@Param('id') deviceId: string) {
+  async getAlarmRule(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') deviceId: string) {
+    await assertDeviceAccess(this.db, deviceId, currentUser.userId);
     const [rule] = await this.db
       .select()
       .from(alarmRules)
@@ -693,7 +687,8 @@ export class RustplusController {
   }
 
   @Put('devices/:id/alarm-rule')
-  async upsertAlarmRule(@Param('id') deviceId: string, @Body() dto: UpsertAlarmRuleDto) {
+  async upsertAlarmRule(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') deviceId: string, @Body() dto: UpsertAlarmRuleDto) {
+    await assertDeviceAccess(this.db, deviceId, currentUser.userId);
     const [dev] = await this.db
       .select({ id: smartDevices.id })
       .from(smartDevices)
@@ -729,19 +724,8 @@ export class RustplusController {
   }
 
   @Post('alerts/:id/ack')
-  async ackAlert(@Param('id') alertId: string, @Body() dto: AckAlertDto) {
-    let resolvedUserId = dto.userId;
-    if (!resolvedUserId && dto.telegramId && /^\d+$/.test(dto.telegramId)) {
-      const [u] = await this.db
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.telegramId, BigInt(dto.telegramId)))
-        .limit(1);
-      resolvedUserId = u?.id;
-    }
-    if (!resolvedUserId) {
-      throw new BadRequestException({ code: 'INVALID_USER', message: 'userId or telegramId required' });
-    }
+  async ackAlert(@CurrentUser() currentUser: AuthenticatedUser, @Param('id') alertId: string) {
+    const resolvedUserId = currentUser.userId;
 
     const idBigInt = BigInt(alertId);
     const [existing] = await this.db

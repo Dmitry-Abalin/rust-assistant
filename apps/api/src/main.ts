@@ -36,7 +36,30 @@ const logger = pino({
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
-  app.enableCors({ origin: true, credentials: true });
+  const allowedOrigins = new Set(
+    env.CORS_ORIGINS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+  if (env.WEB_ORIGIN) allowedOrigins.add(env.WEB_ORIGIN);
+
+  app.enableCors({
+    origin:
+      env.NODE_ENV === 'production'
+        ? (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
+            if (
+              !origin ||
+              allowedOrigins.has(origin) ||
+              /^https:\/\/[a-z0-9-]+\.rust-miniapp\.pages\.dev$/i.test(origin)
+            ) {
+              cb(null, true);
+              return;
+            }
+            cb(new Error('Origin not allowed by CORS'), false);
+          }
+        : true,
+    credentials: true,
+  });
   app.enableShutdownHooks();
   app.setGlobalPrefix('api/v1', { exclude: ['health'] });
   app.useGlobalInterceptors(new BigIntSerializerInterceptor());
@@ -49,13 +72,15 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Rust Companion SaaS API')
-    .setVersion('1.0.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/v1/docs', app, document);
+  if (env.NODE_ENV !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Rust Companion SaaS API')
+      .setVersion('1.0.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/v1/docs', app, document);
+  }
 
   await app.listen(env.API_PORT, '127.0.0.1');
   const syncGateway = app.get(SyncGatewayService);

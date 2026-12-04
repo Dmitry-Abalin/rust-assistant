@@ -1,5 +1,9 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Database } from '@rust-saas/db';
+import { AuthGuard, CurrentUser, type AuthenticatedUser } from '../../common/auth.guard.js';
+import { assertDecayTimerAccess, assertUserServerAccess } from '../../common/ownership.js';
+import { DB_TOKEN } from '../../infra/infra.module.js';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -107,7 +111,10 @@ class CreateDecayTimerDto {
 @ApiTags('tools')
 @Controller('tools')
 export class ToolsController {
-  constructor(private readonly toolsService: ToolsService) {}
+  constructor(
+    private readonly toolsService: ToolsService,
+    @Inject(DB_TOKEN) private readonly db: Database,
+  ) {}
 
   @Get('raid/targets')
   @ApiOperation({ summary: 'List raidable Rust targets, explosive methods, and decay materials' })
@@ -132,23 +139,39 @@ export class ToolsController {
   }
 
   @Get('decay')
-  @ApiOperation({ summary: 'List decay timers for userServerId or telegramId' })
-  listDecay(
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'List decay timers for authenticated user' })
+  async listDecay(
+    @CurrentUser() user: AuthenticatedUser,
     @Query('userServerId') userServerId?: string,
-    @Query('telegramId') telegramId?: string,
   ) {
-    return this.toolsService.listDecayTimers({ userServerId, telegramId });
+    if (userServerId) {
+      await assertUserServerAccess(this.db, userServerId, user.userId);
+    }
+    return this.toolsService.listDecayTimers({
+      userServerId,
+      telegramId: user.telegramId ?? undefined,
+    });
   }
 
   @Post('decay')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Create a structure decay timer' })
-  createDecay(@Body() dto: CreateDecayTimerDto) {
-    return this.toolsService.createDecayTimer(dto);
+  async createDecay(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateDecayTimerDto) {
+    if (dto.userServerId) {
+      await assertUserServerAccess(this.db, dto.userServerId, user.userId);
+    }
+    return this.toolsService.createDecayTimer({
+      ...dto,
+      telegramId: user.telegramId ?? undefined,
+    });
   }
 
   @Delete('decay/:id')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Delete a decay timer' })
-  deleteDecay(@Param('id', ParseUUIDPipe) id: string) {
+  async deleteDecay(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    await assertDecayTimerAccess(this.db, id, user.userId);
     return this.toolsService.deleteDecayTimer(id);
   }
 }

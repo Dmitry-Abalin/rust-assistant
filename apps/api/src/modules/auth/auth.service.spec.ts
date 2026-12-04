@@ -25,7 +25,7 @@ describe('AuthService.verifyTelegramInitData', () => {
     }
     const initData = signInitData(
       {
-        auth_date: '1764301200',
+        auth_date: String(Math.floor(Date.now() / 1000)),
         user: JSON.stringify({ id: 987654321, username: 'rust_player' }),
       },
       token,
@@ -35,10 +35,20 @@ describe('AuthService.verifyTelegramInitData', () => {
     expect(result).toEqual({ telegramId: '987654321', username: 'rust_player' });
   });
 
+  it('rejects expired initData', () => {
+    const token = env.TELEGRAM_BOT_TOKEN || '123456:TEST_TOKEN';
+    if (!env.TELEGRAM_BOT_TOKEN) env.TELEGRAM_BOT_TOKEN = token;
+    const initData = signInitData(
+      { auth_date: String(Math.floor(Date.now() / 1000) - 90_000), user: JSON.stringify({ id: 123 }) },
+      token,
+    );
+    expect(() => auth.verifyTelegramInitData(initData)).toThrow();
+  });
+
   it('rejects tampered initData', () => {
     const token = env.TELEGRAM_BOT_TOKEN || '123456:TEST_TOKEN';
     const initData = signInitData(
-      { auth_date: '1764301200', user: JSON.stringify({ id: 123 }) },
+      { auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id: 123 }) },
       token,
     ).replace('123', '456');
 

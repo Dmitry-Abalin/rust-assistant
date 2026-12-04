@@ -35,6 +35,12 @@ const envSchema = z.object({
   AI_OSINT_DAILY_LIMIT_CLAN_PLUS: z.coerce.number().int().positive().default(150),
   RUSTMAPS_API_KEY: z.string().default(''),
   WEB_ORIGIN: z.string().default('http://localhost:5174'),
+  CORS_ORIGINS: z.string().default('http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,https://dmitry-abalin.github.io,https://rust-miniapp.pages.dev'),
+  ADMIN_API_SECRET: z.string().default(''),
+  DEV_BYPASS_TG_AUTH: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
   FUNPAY_SHOP_URL: z.string().default('https://funpay.com'),
   PAYMENT_PROVIDER_URL: z.string().default(''),
   ENABLE_RING_CALLS: z

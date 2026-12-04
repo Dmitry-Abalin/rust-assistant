@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AuthGuard } from './common/auth.guard.js';
 import { CryptoService } from './common/crypto.service.js';
 import { InfraModule } from './infra/infra.module.js';
 import { AlertsController } from './modules/alerts/alerts.controller.js';
@@ -27,6 +28,6 @@ import { ToolsService } from './modules/tools/tools.service.js';
     }),
   ],
   controllers: [HealthController, AuthController, OsintController, ClansController, RustplusController, AlertsController, ToolsController, SubscriptionsController, AutomationController],
-  providers: [CryptoService, AuthService, OsintService, ClansService, SyncGatewayService, ToolsService, SubscriptionsService, AutomationService],
+  providers: [AuthGuard, CryptoService, AuthService, OsintService, ClansService, SyncGatewayService, ToolsService, SubscriptionsService, AutomationService],
 })
 export class AppModule {}

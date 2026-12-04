@@ -1,6 +1,10 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Database } from '@rust-saas/db';
 import { IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { AuthGuard, CurrentUser, type AuthenticatedUser } from '../../common/auth.guard.js';
+import { assertClanAccess } from '../../common/ownership.js';
+import { DB_TOKEN } from '../../infra/infra.module.js';
 import { ClansService } from './clans.service.js';
 
 class CreateClanDto {
@@ -52,68 +56,90 @@ class InviteCollaboratorDto {
 }
 
 @ApiTags('clans')
+@UseGuards(AuthGuard)
 @Controller('clans')
 export class ClansController {
-  constructor(private readonly clansService: ClansService) {}
+  constructor(
+    private readonly clansService: ClansService,
+    @Inject(DB_TOKEN) private readonly db: Database,
+  ) {}
 
   @Get()
-  @ApiOperation({ summary: 'List clans and members for a user (ownerUserId or telegramId)' })
-  async list(
-    @Query('ownerUserId') ownerUserId?: string,
-    @Query('telegramId') telegramId?: string,
-  ) {
-    return this.clansService.listClans({ ownerUserId, telegramId });
+  @ApiOperation({ summary: 'List clans and members for authenticated user' })
+  async list(@CurrentUser() user: AuthenticatedUser) {
+    return this.clansService.listClans({ ownerUserId: user.userId });
   }
 
   @Post()
   @ApiOperation({ summary: 'Create a tracked clan' })
-  async create(@Body() dto: CreateClanDto) {
-    return this.clansService.createClan(dto);
+  async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateClanDto) {
+    return this.clansService.createClan({
+      ...dto,
+      ownerUserId: user.userId,
+      telegramId: user.telegramId ?? undefined,
+    });
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a tracked clan' })
-  async remove(@Param('id', ParseUUIDPipe) id: string) {
+  async remove(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    await assertClanAccess(this.db, id, user.userId, true);
     return this.clansService.deleteClan(id);
   }
 
   @Post(':id/members')
   @ApiOperation({ summary: 'Resolve Steam player via OSINT and add to clan' })
-  async addMember(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AddClanMemberDto) {
+  async addMember(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AddClanMemberDto,
+  ) {
+    await assertClanAccess(this.db, id, user.userId);
     return this.clansService.addMember(id, dto.steamQuery, dto.roleNote);
   }
 
   @Delete(':id/members/:steamId64')
   @ApiOperation({ summary: 'Remove a Steam player from clan' })
   async removeMember(
+    @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Param('steamId64') steamId64: string,
   ) {
+    await assertClanAccess(this.db, id, user.userId);
     return this.clansService.removeMember(id, steamId64);
   }
 
   @Get(':id/heatmap')
   @ApiOperation({ summary: 'Compute 7x24 UTC activity heatmap for clan members' })
   async heatmap(
+    @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Query('days') daysRaw?: string,
   ) {
+    await assertClanAccess(this.db, id, user.userId);
     const days = daysRaw ? Number.parseInt(daysRaw, 10) : 14;
     return this.clansService.getHeatmap(id, Number.isFinite(days) ? days : 14);
   }
 
   @Post(':id/invite')
   @ApiOperation({ summary: 'Invite a teammate (by Telegram ID or @username) to collaborate on this clan' })
-  async invite(@Param('id', ParseUUIDPipe) id: string, @Body() dto: InviteCollaboratorDto) {
+  async invite(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: InviteCollaboratorDto,
+  ) {
+    await assertClanAccess(this.db, id, user.userId, true);
     return this.clansService.inviteCollaborator(id, dto.target);
   }
 
   @Delete(':id/collaborators/:userId')
   @ApiOperation({ summary: 'Remove a collaborator from this clan' })
   async removeCollaborator(
+    @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Param('userId', ParseUUIDPipe) userId: string,
   ) {
+    await assertClanAccess(this.db, id, user.userId, true);
     return this.clansService.removeCollaborator(id, userId);
   }
 }

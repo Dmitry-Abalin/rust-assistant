@@ -43,6 +43,12 @@ export class AuthService {
       throw new UnauthorizedException({ code: 'INVALID_INIT_DATA', message: 'Signature mismatch' });
     }
 
+    const authDateRaw = Number(params.get('auth_date') ?? '0');
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!Number.isFinite(authDateRaw) || authDateRaw <= 0 || nowSec - authDateRaw > 86_400 || authDateRaw - nowSec > 300) {
+      throw new UnauthorizedException({ code: 'EXPIRED_INIT_DATA', message: 'Telegram initData is expired or missing auth_date' });
+    }
+
     const userRaw = params.get('user');
     if (!userRaw) {
       throw new UnauthorizedException({ code: 'INVALID_INIT_DATA', message: 'Missing user payload' });

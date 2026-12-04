@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Server as HttpServer } from 'node:http';
 import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
+import type { Database } from '@rust-saas/db';
 import {
   FanoutEventSchema,
   PubSubChannels,
@@ -11,8 +12,9 @@ import {
 import { Redis } from 'ioredis';
 import pino from 'pino';
 import { WebSocket, WebSocketServer } from 'ws';
+import { assertServerAccess, assertUserServerAccess } from '../../common/ownership.js';
 import { env } from '../../config/env.js';
-import { REDIS_TOKEN } from '../../infra/infra.module.js';
+import { DB_TOKEN, REDIS_TOKEN } from '../../infra/infra.module.js';
 import { AuthService } from '../auth/auth.service.js';
 
 interface AuthedSocket {
@@ -32,6 +34,7 @@ export class SyncGatewayService implements OnApplicationShutdown {
   private redisSub: Redis | null = null;
 
   constructor(
+    @Inject(DB_TOKEN) private readonly db: Database,
     @Inject(REDIS_TOKEN) private readonly redisPub: Redis,
     private readonly authService: AuthService,
   ) {}
@@ -153,8 +156,13 @@ export class SyncGatewayService implements OnApplicationShutdown {
     if (envelope.type === 'server.subscribe') {
       const serverId = envelope.payload['server_id'];
       if (typeof serverId === 'string') {
-        client.subscribedServerIds.add(serverId);
-        this.sendEnvelope(client.ws, 'server.subscribed', { server_id: serverId }, envelope.req_id);
+        try {
+          await assertServerAccess(this.db, serverId, client.userId);
+          client.subscribedServerIds.add(serverId);
+          this.sendEnvelope(client.ws, 'server.subscribed', { server_id: serverId }, envelope.req_id);
+        } catch {
+          this.sendEnvelope(client.ws, 'error', { code: 'FORBIDDEN_SERVER' }, envelope.req_id);
+        }
       }
     } else if (envelope.type === 'client.heartbeat') {
       await this.redisPub.set(`ws:hb:${client.userId}:${client.clientType ?? 'miniapp'}`, '1', 'EX', 45);
@@ -168,9 +176,14 @@ export class SyncGatewayService implements OnApplicationShutdown {
         entityId: envelope.payload['entity_id'],
         ...(typeof envelope.payload['value'] === 'boolean' ? { value: envelope.payload['value'] } : {}),
       });
-      if (cmd.success) {
-        await this.redisPub.publish(PubSubChannels.rustplusCmd, JSON.stringify(cmd.data));
-        this.sendEnvelope(client.ws, 'device.toggle_queued', { req_id: envelope.req_id }, envelope.req_id);
+      if (cmd.success && 'userServerId' in cmd.data) {
+        try {
+          await assertUserServerAccess(this.db, cmd.data.userServerId, client.userId);
+          await this.redisPub.publish(PubSubChannels.rustplusCmd, JSON.stringify(cmd.data));
+          this.sendEnvelope(client.ws, 'device.toggle_queued', { req_id: envelope.req_id }, envelope.req_id);
+        } catch {
+          this.sendEnvelope(client.ws, 'error', { code: 'FORBIDDEN_SERVER' }, envelope.req_id);
+        }
       }
     } else if (envelope.type === 'alert.ack') {
       for (const c of this.clients) {
