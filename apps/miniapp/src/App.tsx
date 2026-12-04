@@ -543,7 +543,7 @@ export function App() {
       <header className="rc-panel flex items-center justify-between px-3.5 py-2.5 backdrop-blur">
         <div className="flex items-center gap-2.5">
           <img
-            src="/icons/bot-avatar.jpg"
+            src={`${import.meta.env.BASE_URL}icons/bot-avatar.jpg`}
             alt="Rust Companion"
             className="h-9 w-9 rounded-xl border border-white/15 object-cover shadow-sm"
           />
