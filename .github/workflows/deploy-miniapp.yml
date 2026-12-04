@@ -32,7 +32,7 @@ jobs:
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --filter @rust-saas/miniapp... --config.strict-dep-builds=false
 
       - name: Build Mini App and workspace dependencies
         env:
