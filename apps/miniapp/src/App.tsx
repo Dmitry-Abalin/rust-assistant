@@ -540,26 +540,28 @@ export function App() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-3 px-3 pt-3 pb-24 sm:px-4 sm:pt-4">
-      <header className="rc-panel flex items-center justify-between px-3.5 py-2.5 backdrop-blur">
-        <div className="flex items-center gap-2.5">
+      <header className="rc-panel flex items-center justify-between gap-2 px-3 py-2.5 backdrop-blur">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <img
             src={`${import.meta.env.BASE_URL}icons/bot-avatar.jpg`}
             alt="Rust Companion"
-            className="h-9 w-9 rounded-xl border border-white/15 object-cover shadow-sm"
+            className="h-9 w-9 shrink-0 rounded-xl border border-white/15 object-cover shadow-sm"
           />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-bold tracking-tight text-white sm:text-base">RUST COMPANION</h1>
-              <span className="rounded-md border border-app-accent/30 bg-app-accent/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-app-accent">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h1 className="whitespace-nowrap text-sm font-bold tracking-tight text-white sm:text-base">
+                RUST COMPANION
+              </h1>
+              <span className="shrink-0 rounded-md border border-app-accent/30 bg-app-accent/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-app-accent">
                 {subQuery.data?.isActive ? subQuery.data.tier.toUpperCase() : 'FREE'}
               </span>
             </div>
-            <p className="text-[11px] text-app-muted">
+            <p className="truncate text-[11px] text-app-muted">
               {lang === 'ru' ? 'Карта · Автоматика · Рейды · OSINT' : 'Map · Automation · Raids · OSINT'}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={toggleLang}
@@ -641,8 +643,8 @@ export function App() {
 
       {tab === 'map' && (
         <section className="rc-enter flex flex-col gap-2.5">
-          <div className="rc-panel flex items-center justify-between gap-2 px-3.5 py-2 text-xs">
-            <span className="text-app-muted">Сервер:</span>
+          <div className="rc-panel flex items-center justify-between gap-2 px-3 py-2 text-xs">
+            <span className="shrink-0 text-app-muted">Сервер:</span>
             <select
               value={selectedServerId}
               onChange={(e) => {
@@ -654,7 +656,7 @@ export function App() {
                   if (srv.mapSeed) setMapSeed(srv.mapSeed);
                 }
               }}
-              className="flex-1 rounded-lg border border-white/10 bg-app-bg px-2.5 py-1.5 text-xs text-app-text outline-none focus:border-app-accent"
+              className="min-w-0 flex-1 truncate rounded-lg border border-white/10 bg-app-bg px-2.5 py-1.5 text-xs text-app-text outline-none focus:border-app-accent"
             >
               {!serversQuery.data?.length && (
                 <option value="">Нет привязанных серверов (подключите через ⚙️)</option>
