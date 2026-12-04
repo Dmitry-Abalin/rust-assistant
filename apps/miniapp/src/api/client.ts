@@ -28,15 +28,20 @@ export function resolveWsUrl(): string {
   return `${proto}//${window.location.host}/ws/v1/sync`;
 }
 
-function mockJsonResponse(data: unknown): Response {
-  return new Response(JSON.stringify({ ok: true, data }), {
+function mockJsonResponse(payload: unknown): Response {
+  return new Response(JSON.stringify(payload), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
   });
 }
 
 function createMockResponse(path: string): Response {
-  if (path.startsWith('/api/v1/servers') && path.includes('/map')) {
+  const cleanPath = path.split('?')[0] ?? path;
+
+  if (cleanPath === '/api/v1/rustplus/status') {
+    return mockJsonResponse({ linked: true, isListenerActive: true, serversCount: 1 });
+  }
+  if (cleanPath.startsWith('/api/v1/servers/') && cleanPath.endsWith('/map')) {
     return mockJsonResponse({
       serverId: 'mock-srv-1',
       seed: '142857',
@@ -46,52 +51,74 @@ function createMockResponse(path: string): Response {
       rustmapsUrl: null,
     });
   }
-  if (path.startsWith('/api/v1/servers')) {
+  if (cleanPath.startsWith('/api/v1/servers/') && cleanPath.endsWith('/markers')) {
+    return mockJsonResponse({ updatedAt: Math.floor(Date.now() / 1000), markers: [] });
+  }
+  if (cleanPath.startsWith('/api/v1/servers/') && cleanPath.endsWith('/team')) {
+    return mockJsonResponse({ members: [] });
+  }
+  if (cleanPath.startsWith('/api/v1/servers/') && cleanPath.endsWith('/info')) {
     return mockJsonResponse({
-      servers: [
-        {
-          userServerId: 'mock-us-1',
-          serverId: 'mock-srv-1',
-          name: 'Rustafied EU Main [Mock]',
-          ip: '127.0.0.1',
-          appPort: 28082,
-          mapSeed: '142857',
-          mapSize: 4000,
-          isActive: true,
-        },
-      ],
+      name: 'Rustafied EU Main [Mock]',
+      players: 142,
+      maxPlayers: 250,
+      queuedPlayers: 0,
     });
   }
-  if (path.startsWith('/api/v1/subscriptions/status')) {
+  if (
+    cleanPath.startsWith('/api/v1/servers/') &&
+    (cleanPath.endsWith('/devices') ||
+      cleanPath.endsWith('/storage') ||
+      cleanPath.endsWith('/scenarios') ||
+      cleanPath.endsWith('/collaborators'))
+  ) {
+    return mockJsonResponse([]);
+  }
+  if (cleanPath === '/api/v1/servers') {
+    return mockJsonResponse([
+      {
+        userServerId: 'mock-us-1',
+        serverId: 'mock-srv-1',
+        name: 'Rustafied EU Main [Mock]',
+        ip: '127.0.0.1',
+        appPort: 28082,
+        mapSeed: '142857',
+        mapSize: 4000,
+        isActive: true,
+      },
+    ]);
+  }
+  if (cleanPath === '/api/v1/subscriptions/status') {
     return mockJsonResponse({
       tier: 'clan_plus',
       isActive: true,
       expiresAt: null,
-      aiOsintUsedToday: 2,
-      aiOsintDailyLimit: 150,
     });
   }
-  if (path.startsWith('/api/v1/clans')) {
-    return mockJsonResponse({ clans: [] });
+  if (
+    cleanPath === '/api/v1/clans' ||
+    cleanPath === '/api/v1/alerts/logs' ||
+    cleanPath === '/api/v1/vending-alerts' ||
+    cleanPath === '/api/v1/tools/decay'
+  ) {
+    return mockJsonResponse([]);
   }
-  if (path.startsWith('/api/v1/alerts/preferences')) {
+  if (cleanPath === '/api/v1/alerts/preferences') {
     return mockJsonResponse({
-      preferences: {
-        quietHoursEnabled: false,
-        quietHoursStart: '23:00',
-        quietHoursEnd: '07:00',
-        toggles: {
-          smart_alarm: true,
-          cargo: true,
-          heli: true,
-          chinook: true,
-          oil_rig: true,
-          vending: false,
-          afk: false,
-          teammate_death: true,
-          clan_online: true,
-          decay_soon: true,
-        },
+      quietHoursEnabled: false,
+      quietHoursStart: '23:00',
+      quietHoursEnd: '07:00',
+      toggles: {
+        smart_alarm: true,
+        cargo: true,
+        heli: true,
+        chinook: true,
+        oil_rig: true,
+        vending: false,
+        afk: false,
+        teammate_death: true,
+        clan_online: true,
+        decay_soon: true,
       },
     });
   }
